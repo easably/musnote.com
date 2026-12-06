@@ -65,7 +65,7 @@
   let originAudio = 0;
   let originPos = 0;
   let gen = 0;
-  let timer = 0;
+  let paintFrame = 0;
   let seeking = false;
   let fileName = 'audio';
   const voices = [];
@@ -306,7 +306,8 @@
 
   function arm() {
     const now = recNow();
-    MusnoteExport.scheduleSlice(notes, now, speed).forEach((item) => {
+    const lookaheadWall = Math.max(0.2, 0.05 / speed);
+    MusnoteExport.scheduleSlice(notes, now, speed, lookaheadWall).forEach((item) => {
       const n = item.note;
       if (n._gen === gen) return;
       n._gen = gen;
@@ -321,8 +322,8 @@
   function haltAt(pos, paintAll) {
     if (playing) position = Math.min(duration, Math.max(0, recNow()));
     playing = false;
-    if (timer) clearInterval(timer);
-    timer = 0;
+    if (paintFrame) cancelAnimationFrame(paintFrame);
+    paintFrame = 0;
     stopVoices();
     gen += 1;
     position = pos;
@@ -339,10 +340,18 @@
     playing = true;
     originAudio = MN.now() + 0.03;
     originPos = position;
-    if (timer) clearInterval(timer);
-    timer = setInterval(tick, 50);
+    if (paintFrame) cancelAnimationFrame(paintFrame);
+    paintFrame = 0;
     tick();
+    if (playing) paintFrame = requestAnimationFrame(tickFrame);
     renderTime();
+  }
+
+  function tickFrame() {
+    paintFrame = 0;
+    if (!playing) return;
+    tick();
+    if (playing) paintFrame = requestAnimationFrame(tickFrame);
   }
 
   function tick() {
@@ -627,11 +636,37 @@
   });
   seek.addEventListener('change', commitSeek);
   seek.addEventListener('pointerup', commitSeek);
+  function formatSpeed(value) {
+    const n = Math.round(Number(value) * 10) / 10;
+    if (!n || n < 0.1) return '0.1×';
+    return (Math.abs(n - 1) < 0.05 ? '1' : n.toFixed(1)) + '×';
+  }
+
+  function paintSpeed() {
+    const label = document.getElementById('notes-speed-val');
+    if (label && speedEl) label.textContent = formatSpeed(speedEl.value);
+  }
+
+  let speedTimer = 0;
+  function applySpeed() {
+    speedTimer = 0;
+    const pos = playing ? recNow() : position;
+    const next = Number(speedEl.value);
+    speed = Math.min(1, Math.max(0.1, next || 0.1));
+    paintSpeed();
+    if (playing) playFrom(pos);
+  }
+
   if (speedEl) {
+    paintSpeed();
+    speedEl.addEventListener('input', () => {
+      paintSpeed();
+      if (speedTimer) clearTimeout(speedTimer);
+      speedTimer = setTimeout(applySpeed, 80);
+    });
     speedEl.addEventListener('change', () => {
-      const pos = playing ? recNow() : position;
-      speed = Number(speedEl.value) || 1;
-      if (playing) playFrom(pos);
+      if (speedTimer) clearTimeout(speedTimer);
+      applySpeed();
     });
   }
   if (btnMidi) btnMidi.addEventListener('click', downloadMidi);

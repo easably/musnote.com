@@ -22,7 +22,7 @@
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/css/design-tokens.css?v=20261121w">
-<link rel="stylesheet" href="/assets/css/chords.css?v=20261121w">
+<link rel="stylesheet" href="/assets/css/chords.css?v=20261206a">
 <script src="/assets/js/locale-by-country.js?v=20261128a"></script>
 </head>
 <body data-page="song">
@@ -92,11 +92,8 @@
       <input type="range" id="notes-seek" min="0" max="0" value="0" step="1" disabled aria-label="Pozycja">
       <span class="notes-time" id="notes-time">0:00 / 0:00</span>
       <label class="notes-speed">Tempo
-        <select id="notes-speed" disabled aria-label="Tempo">
-          <option value="0.5">0.5×</option>
-          <option value="0.75">0.75×</option>
-          <option value="1" selected>1×</option>
-        </select>
+        <input id="notes-speed" type="range" min="0.1" max="1" step="0.1" value="1" disabled aria-label="Tempo">
+        <span class="notes-speed-val" id="notes-speed-val">1×</span>
       </label>
     </div>
     <p class="notes-status" id="notes-status" hidden></p>
@@ -122,7 +119,7 @@
 <script src="/assets/js/chords-shared.js?v=20261120e"></script>
 <script src="/assets/js/notes-export.js?v=20261120e"></script>
 <script src="/assets/js/falling-notes.js?v=20261120g"></script>
-<script src="/assets/js/page-audio-to-piano-notes.js?v=20261121x"></script>
+<script src="/assets/js/page-audio-to-piano-notes.js?v=20261206a"></script>
 <p class="site-legal wrap"><a href="/privacy/">Privacy policy</a></p>
 </body>
 </html>

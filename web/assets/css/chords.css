@@ -180,10 +180,15 @@ footer.note { padding: 30px 24px 60px; color: var(--mn-muted); font-size: .9rem;
 .notes-summary, .notes-clipped { margin: 0; font-weight: 600; }
 .notes-clipped { color: var(--mn-ink-soft); }
 .notes-player { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-.notes-player input[type="range"] { flex: 1; min-width: 120px; }
+.notes-player > input[type="range"] { flex: 1; min-width: 120px; }
 .notes-time { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
-.notes-speed { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
-.notes-speed select { font: inherit; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--mn-line); background: #fff; }
+.notes-speed { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+.notes-speed input[type="range"] { width: 9.5rem; margin: 0; accent-color: var(--mn-green-600); }
+.notes-speed-val { min-width: 2.6em; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) {
+  .notes-speed { flex: 1 1 100%; }
+  .notes-speed input[type="range"] { flex: 1; width: auto; min-width: 0; }
+}
 .notes-busy { display: flex; align-items: center; gap: 10px; }
 .notes-lottie { width: calc(var(--animation-loading-height) * 400 / 160); height: var(--animation-loading-height); flex: none; overflow: hidden; }
 .notes-lottie[hidden] { display: none; }
@@ -193,9 +198,9 @@ footer.note { padding: 30px 24px 60px; color: var(--mn-muted); font-size: .9rem;
 .notes-busy-bar::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 35%; background: var(--mn-green-500); animation: notes-busy 1s ease-in-out infinite; }
 @keyframes notes-busy { from { transform: translateX(-120%); } to { transform: translateX(320%); } }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
-.notes-kb-wrap { overflow-x: auto; border-radius: 14px; background: var(--mn-surface-2); padding: 10px; }
-.notes-kb-wrap .kb { min-width: 480px; }
-.falling-notes { width: 100%; height: auto; display: block; min-width: 480px; margin-bottom: 6px; }
+.notes-kb-wrap { overflow: hidden; min-width: 0; border-radius: 14px; background: var(--mn-surface-2); padding: 10px; }
+.notes-kb-wrap .kb { width: 100%; min-width: 0; }
+.falling-notes { width: 100%; height: auto; display: block; min-width: 0; margin-bottom: 6px; }
 .falling-notes[hidden] { display: none; }
 .falling-notes .hit { stroke: var(--c-r); stroke-width: 2; }
 .falling-notes .bar { fill: var(--c-r); opacity: .8; }

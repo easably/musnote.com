@@ -96,6 +96,12 @@ assert.strictEqual(half.length, 1);
 assert.strictEqual(half[0].delay, 0);
 assert.ok(Math.abs(half[0].duration - 2) < 1e-9);
 
+const tenth = ex.scheduleSlice([
+  { midi: 60, start: 0, end: 1, velocity: 1 },
+], 0, 0.1);
+assert.strictEqual(tenth.length, 1);
+assert.ok(Math.abs(tenth[0].duration - 10) < 1e-9);
+
 const later = ex.scheduleSlice([
   { midi: 60, start: 1, end: 1.2, velocity: 1 },
 ], 0, 1);

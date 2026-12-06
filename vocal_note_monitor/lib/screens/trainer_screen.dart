@@ -155,9 +155,17 @@ class _TrainerScreenState extends State<TrainerScreen>
     }
   }
 
+  String get _speedLabel => _speed == 1 ? '1×' : '${_speed.toStringAsFixed(1)}×';
+
   Future<void> _setSpeed(double speed) async {
-    setState(() => _speed = speed);
-    await _player.setPlaybackRate(speed);
+    final next = ((speed * 10).round() / 10).clamp(0.1, 1.0);
+    if ((next - _speed).abs() < 0.001) return;
+    setState(() => _speed = next);
+    try {
+      await _player.setPlaybackRate(next);
+    } catch (_) {
+      // Some phones refuse a rate this slow. The falling notes still follow it.
+    }
   }
 
   Future<void> _togglePause() async {
@@ -213,14 +221,17 @@ class _TrainerScreenState extends State<TrainerScreen>
       );
     }
 
-    final keyboardHeight = size.height * 0.28;
-    final laneHeight = size.height - keyboardHeight;
+    final screenInset = MediaQuery.viewPaddingOf(context);
+    final usableHeight = (size.height - screenInset.vertical).clamp(1.0, size.height).toDouble();
+    final usableWidth = (size.width - screenInset.horizontal).clamp(1.0, size.width).toDouble();
+    final keyboardHeight = usableHeight * 0.28;
+    final laneHeight = usableHeight - keyboardHeight;
     final range = FallingNotes.rangeForMidis(
       widget.notes.map((note) => note.midi),
       minWhites: 15,
     );
     final keys = FallingNotes.keyLayout(range.start, range.whites);
-    final whiteWidth = size.width / range.whites;
+    final whiteWidth = usableWidth / range.whites;
     final bars = FallingNotes.barsAtTime(
       [
         for (final note in widget.notes)
@@ -242,16 +253,16 @@ class _TrainerScreenState extends State<TrainerScreen>
         child: Stack(
           children: [
             Positioned(
-              left: 0,
-              right: 0,
-              top: 0,
+              left: screenInset.left,
+              right: screenInset.right,
+              top: screenInset.top,
               height: laneHeight,
               child: CustomPaint(painter: _LanePainter(bars)),
             ),
             Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
+              left: screenInset.left,
+              right: screenInset.right,
+              bottom: screenInset.bottom,
               height: keyboardHeight,
               child: CustomPaint(
                 painter: _KeyboardPainter(keys, whiteWidth, bars),
@@ -294,16 +305,32 @@ class _TrainerScreenState extends State<TrainerScreen>
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        for (final speed in const [0.5, 0.75, 1.0])
-                          TextButton(
-                            onPressed: () => _setSpeed(speed),
-                            child: Text(
-                              speed == 1 ? '1×' : '$speed×',
-                              style: TextStyle(
-                                color: _speed == speed ? MusnoteColors.green400 : Colors.white,
-                              ),
+                        SizedBox(
+                          width: 148,
+                          child: SliderTheme(
+                            data: const SliderThemeData(
+                              trackHeight: 3,
+                              thumbShape: RoundSliderThumbShape(enabledThumbRadius: 7),
+                              overlayShape: RoundSliderOverlayShape(overlayRadius: 14),
+                              activeTrackColor: MusnoteColors.green400,
+                              thumbColor: Colors.white,
+                              inactiveTrackColor: Colors.white24,
+                            ),
+                            child: Slider(
+                              value: _speed,
+                              min: 0.1,
+                              max: 1,
+                              divisions: 9,
+                              onChanged: (value) {
+                                _setSpeed(value);
+                              },
                             ),
                           ),
+                        ),
+                        Text(
+                          _speedLabel,
+                          style: const TextStyle(color: Colors.white),
+                        ),
                         IconButton(
                           onPressed: _togglePause,
                           icon: Icon(
