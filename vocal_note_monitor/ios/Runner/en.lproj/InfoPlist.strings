@@ -1,1 +1,4 @@
+"NSCameraUsageDescription" = "Camera access lets you record a sound with the camera, if you choose a file that way, so MusNote can turn it into notes.";
+"NSLocationWhenInUseUsageDescription" = "MusNote does not use your location. iOS requires this explanation because a library in the app refers to location services.";
 "NSMicrophoneUsageDescription" = "Microphone access is used to follow your pitch and to record a short solo for piano notes.";
+"NSPhotoLibraryUsageDescription" = "Photo library access lets you pick a sound file saved with your photos, so MusNote can turn it into notes.";

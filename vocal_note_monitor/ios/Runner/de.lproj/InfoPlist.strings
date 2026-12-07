@@ -1,1 +1,4 @@
+"NSCameraUsageDescription" = "Die Kamera dient dazu, einen Ton mit der Kamera aufzunehmen, wenn Sie die Datei so wählen, und ihn in Noten zu verwandeln.";
+"NSLocationWhenInUseUsageDescription" = "MusNote ermittelt Ihren Standort nicht. Diese Erklärung verlangt iOS, weil eine Bibliothek in der App auf Ortungsdienste verweist.";
 "NSMicrophoneUsageDescription" = "Das Mikrofon wird gebraucht, um die Tonhöhe zu verfolgen und ein kurzes Solo für die Noten aufzunehmen.";
+"NSPhotoLibraryUsageDescription" = "Der Zugriff auf Fotos dient dazu, eine Tondatei aus den Fotos zu wählen und in Noten zu verwandeln.";

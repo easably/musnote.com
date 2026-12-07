@@ -1,1 +1,4 @@
+"NSCameraUsageDescription" = "Aparat pozwala nagrać dźwięk aparatem, jeśli tak wybierzesz plik, i zamienić go na nuty.";
+"NSLocationWhenInUseUsageDescription" = "MusNote nie ustala Twojego położenia. iOS wymaga tego wyjaśnienia, bo biblioteka w aplikacji odwołuje się do usług lokalizacji.";
 "NSMicrophoneUsageDescription" = "Mikrofon służy do śledzenia wysokości głosu i nagrania krótkiego sola do nut.";
+"NSPhotoLibraryUsageDescription" = "Dostęp do zdjęć pozwala wybrać plik dźwiękowy zapisany ze zdjęciami i zamienić go na nuty.";

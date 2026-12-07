@@ -1,1 +1,4 @@
+"NSCameraUsageDescription" = "La caméra sert à enregistrer un son avec la caméra, si vous choisissez le fichier ainsi, pour le transformer en notes.";
+"NSLocationWhenInUseUsageDescription" = "MusNote n’utilise pas votre position. iOS exige cette explication, car une bibliothèque de l’app mentionne les services de localisation.";
 "NSMicrophoneUsageDescription" = "Le micro sert à suivre la hauteur de la voix et à enregistrer un court solo pour les notes.";
+"NSPhotoLibraryUsageDescription" = "L’accès aux photos sert à choisir un fichier son enregistré avec les photos, pour le transformer en notes.";
