@@ -12,6 +12,7 @@ services:
     environment:
       DEMUCS_BIN: demucs
       TORCH_HOME: /var/cache/torch
+      BS_ROFORMER_MODELS_PATH: /var/cache/roformer
       NVIDIA_VISIBLE_DEVICES: all
       NVIDIA_DRIVER_CAPABILITIES: compute,utility
       JOB_ROOT: /var/lib/musnote-jobs

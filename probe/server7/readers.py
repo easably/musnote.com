@@ -71,14 +71,26 @@ def read_transkun(path: Path, work: Path) -> list[dict]:
     return midi_notes(mid)
 
 
+_bytedance = None
+
+
+def bytedance_model():
+    """One ByteDance reader for the life of the process, same idea as Demucs."""
+    global _bytedance
+    if _bytedance is None:
+        from piano_transcription_inference import PianoTranscription
+
+        _bytedance = PianoTranscription(device="cuda", checkpoint_path=PIANO_CHECKPOINT)
+    return _bytedance
+
+
 def read_bytedance(path: Path, work: Path) -> list[dict]:
     import librosa
-    from piano_transcription_inference import PianoTranscription, sample_rate
+    from piano_transcription_inference import sample_rate
 
     audio, _ = librosa.load(str(path), sr=sample_rate, mono=True)
     mid = work / f"{path.stem}-bytedance.mid"
-    model = PianoTranscription(device="cuda", checkpoint_path=PIANO_CHECKPOINT)
-    model.transcribe(audio, str(mid))
+    bytedance_model().transcribe(audio, str(mid))
     return midi_notes(mid)
 
 
