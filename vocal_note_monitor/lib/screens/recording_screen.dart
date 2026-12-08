@@ -166,6 +166,15 @@ class _RecordingScreenState extends State<RecordingScreen>
           if (current.passesDone == done && current.passesTotal == total) return;
           await store.update(current.copyWith(passesDone: done, passesTotal: total));
         },
+        onVariants: (done, total) async {
+          Recording? current;
+          for (final item in store.items) {
+            if (item.id == recording.id) current = item;
+          }
+          if (current == null || current.status != RecordingStatus.reading) return;
+          if (current.variantsDone == done && current.variantsTotal == total) return;
+          await store.update(current.copyWith(variantsDone: done, variantsTotal: total));
+        },
       );
       final selected = defaultStemId(stems);
       Recording latest = recording;
@@ -178,6 +187,7 @@ class _RecordingScreenState extends State<RecordingScreen>
         selectedStemId: selected,
         clearError: true,
         clearPasses: true,
+        clearVariant: true,
       );
       await store.update(updated);
       if (updated.hasPlayableNotes && mounted) {
@@ -233,7 +243,12 @@ class _RecordingScreenState extends State<RecordingScreen>
           ),
           const SizedBox(height: 16),
           if (recording.status == RecordingStatus.reading)
-            _Reading(done: recording.passesDone, total: recording.passesTotal)
+            _Reading(
+              done: recording.passesDone,
+              total: recording.passesTotal,
+              variantsDone: recording.variantsDone,
+              variantsTotal: recording.variantsTotal,
+            )
           else if (recording.status != RecordingStatus.ready) ...[
             if (recording.error != null)
               Padding(
@@ -255,6 +270,31 @@ class _RecordingScreenState extends State<RecordingScreen>
               Text(text.noNotes)
             else ...[
               Text(_summary(text, selected)),
+              if (selected.variants.where((item) => item.notes.isNotEmpty).length > 1) ...[
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final variant in selected.variants.where((item) => item.notes.isNotEmpty))
+                      ChoiceChip(
+                        label: Text('${variantName(text, variant.id)} · ${variant.notes.length}'),
+                        selected: (recording.selectedVariantId ?? 'demucs-basic') == variant.id,
+                        onSelected: (_) {
+                          _noteActivity();
+                          context.read<RecordingStore>().update(
+                            recording.copyWith(selectedVariantId: variant.id),
+                          );
+                        },
+                      ),
+                  ],
+                ),
+                if ((recording.selectedVariantId ?? '').contains('bytedance'))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(text.creditBytedance, style: const TextStyle(color: MusnoteColors.muted, fontSize: 12)),
+                  ),
+              ],
               const SizedBox(height: 12),
               _TrainerPlate(
                 stemTitle: stemName(text, selected.id),
@@ -436,10 +476,17 @@ IconData _sourceIcon(RecordingSource source) {
 }
 
 class _Reading extends StatelessWidget {
-  const _Reading({required this.done, required this.total});
+  const _Reading({
+    required this.done,
+    required this.total,
+    required this.variantsDone,
+    required this.variantsTotal,
+  });
 
   final int? done;
   final int? total;
+  final int? variantsDone;
+  final int? variantsTotal;
 
   @override
   Widget build(BuildContext context) {
@@ -452,7 +499,7 @@ class _Reading extends StatelessWidget {
           fit: BoxFit.contain,
         ),
         const SizedBox(height: 8),
-        Text(readingLabel(t(context), done, total)),
+        Text(readingLabel(t(context), done, total, variantsDone: variantsDone, variantsTotal: variantsTotal)),
       ],
     );
   }

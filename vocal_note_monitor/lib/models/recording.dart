@@ -18,6 +18,9 @@ class Recording {
     this.error,
     this.passesDone,
     this.passesTotal,
+    this.variantsDone,
+    this.variantsTotal,
+    this.selectedVariantId,
   });
 
   final String id;
@@ -32,11 +35,14 @@ class Recording {
   final String? error;
   final int? passesDone;
   final int? passesTotal;
+  final int? variantsDone;
+  final int? variantsTotal;
+  final String? selectedVariantId;
 
   StemNotes? get selected {
     final current = stemById(stems, selectedStemId);
-    if (current != null && current.playable) return current;
-    return stemById(stems, defaultStemId(stems));
+    final stem = current != null && current.playable ? current : stemById(stems, defaultStemId(stems));
+    return stem?.withVariant(selectedVariantId);
   }
 
   bool get hasPlayableNotes => stems.any((stem) => stem.playable);
@@ -51,7 +57,11 @@ class Recording {
     bool clearError = false,
     int? passesDone,
     int? passesTotal,
+    int? variantsDone,
+    int? variantsTotal,
+    String? selectedVariantId,
     bool clearPasses = false,
+    bool clearVariant = false,
   }) {
     return Recording(
       id: id,
@@ -66,6 +76,9 @@ class Recording {
       error: clearError ? null : (error ?? this.error),
       passesDone: clearPasses ? null : (passesDone ?? this.passesDone),
       passesTotal: clearPasses ? null : (passesTotal ?? this.passesTotal),
+      variantsDone: clearPasses ? null : (variantsDone ?? this.variantsDone),
+      variantsTotal: clearPasses ? null : (variantsTotal ?? this.variantsTotal),
+      selectedVariantId: clearVariant ? null : (selectedVariantId ?? this.selectedVariantId),
     );
   }
 
@@ -94,6 +107,9 @@ class Recording {
       error: json['error'] as String?,
       passesDone: (json['passes_done'] as num?)?.round(),
       passesTotal: (json['passes_total'] as num?)?.round(),
+      variantsDone: (json['variants_done'] as num?)?.round(),
+      variantsTotal: (json['variants_total'] as num?)?.round(),
+      selectedVariantId: json['selected_variant_id'] as String?,
     );
   }
 
@@ -110,6 +126,9 @@ class Recording {
     'error': error,
     'passes_done': passesDone,
     'passes_total': passesTotal,
+    'variants_done': variantsDone,
+    'variants_total': variantsTotal,
+    'selected_variant_id': selectedVariantId,
   };
 }
 

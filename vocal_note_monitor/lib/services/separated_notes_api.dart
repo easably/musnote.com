@@ -37,6 +37,7 @@ class SeparatedNotesApi {
   Future<List<StemNotes>> separatedNotes(
     File file, {
     FutureOr<void> Function(int done, int total)? onPasses,
+    FutureOr<void> Function(int done, int total)? onVariants,
   }) async {
     final length = await file.length();
     if (length == 0) {
@@ -70,6 +71,7 @@ class SeparatedNotesApi {
       throw const SeparatedNotesException('bad');
     }
     await _report(onPasses, _count(created['passes_done'], 0), _count(created['passes_total'], 10));
+    await _report(onVariants, _count(created['variants_done'], 0), _count(created['variants_total'], 0));
 
     final deadline = DateTime.now().add(_waitLimit);
     var missedPolls = 0;
@@ -100,6 +102,7 @@ class SeparatedNotesApi {
       }
       final view = _object(status.body);
       await _report(onPasses, _count(view['passes_done'], 0), _count(view['passes_total'], 10));
+      await _report(onVariants, _count(view['variants_done'], 0), _count(view['variants_total'], 0));
       final state = view['state'];
       if (state == 'done') {
         return _stems(view['stems']);

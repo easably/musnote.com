@@ -26,15 +26,43 @@ def is_quiet(mean_db: float | None) -> bool:
     return mean_db is not None and mean_db <= QUIET_MEAN_DB
 
 
-def stem_payload(stem_id: str, mean_db: float | None, notes: list[dict]) -> dict:
+def clip_notes(notes: list[dict]) -> tuple[list[dict], bool]:
+    clipped = len(notes) > MAX_NOTES
+    return notes[:MAX_NOTES], clipped
+
+
+def stem_payload(
+    stem_id: str,
+    mean_db: float | None,
+    notes: list[dict],
+    variants: list[dict] | None = None,
+) -> dict:
     quiet = is_quiet(mean_db)
     if stem_id == "drums" or quiet:
         notes = []
-    clipped = len(notes) > MAX_NOTES
-    return {
+    notes, clipped = clip_notes(notes)
+    payload = {
         "id": stem_id,
         "loudness_db": mean_db,
         "empty": quiet,
         "clipped": clipped,
-        "notes": notes[:MAX_NOTES],
+        "notes": notes,
     }
+    if variants:
+        packed = []
+        for variant in variants:
+            variant_notes, variant_clipped = clip_notes(list(variant.get("notes") or []))
+            if stem_id == "drums" or quiet:
+                variant_notes = []
+                variant_clipped = False
+            packed.append(
+                {
+                    "id": variant["id"],
+                    "separator": variant["separator"],
+                    "reader": variant["reader"],
+                    "notes": variant_notes,
+                    "clipped": variant_clipped,
+                }
+            )
+        payload["variants"] = packed
+    return payload

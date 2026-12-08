@@ -21,6 +21,7 @@ import audio_in
 import jobs
 from notes import notes_from_audio
 from passes import PASSES_TOTAL, PassWatch
+from readers import PIANO_VARIANTS, VARIANTS_TOTAL, read_basic, read_piano
 from stems import NOTE_STEM_IDS, STEM_IDS, is_quiet, parse_mean_volume_db, stem_payload
 
 log = logging.getLogger(__name__)
@@ -67,8 +68,12 @@ def get_separator():
     return _separator
 
 
-def build_stems(src: Path, on_stage=None, on_pass=None) -> list[dict]:
-    """Separate one file and read notes. on_stage is how a queued job reports progress."""
+def build_stems(src: Path, on_stage=None, on_pass=None, on_variant=None) -> list[dict]:
+    """Separate one file and read notes. on_stage is how a queued job reports progress.
+
+    The one-shot request leaves on_variant empty and returns Demucs plus Basic Pitch.
+    A queued job asks for every piano variant as well.
+    """
 
     def stage(name: str) -> None:
         if on_stage is not None:
@@ -80,21 +85,95 @@ def build_stems(src: Path, on_stage=None, on_pass=None) -> list[dict]:
         wav = Path(work) / "input.wav"
         audio_in.to_wav(src, wav)
         stage("separate")
-        song_dir = separate(str(wav), work, on_pass=on_pass)
+        demucs_dir = separate(str(wav), work, on_pass=on_pass)
+        roformer_dir = None
+        if on_variant is not None:
+            roformer_dir = separate_roformer(wav, Path(work) / "roformer")
         stems = []
+        done = 0
         for stem_id in STEM_IDS:
             stage(f"notes:{stem_id}")
-            wav = song_dir / f"{stem_id}.wav"
-            if not wav.is_file():
+            path = demucs_dir / f"{stem_id}.wav"
+            if not path.is_file():
                 raise RuntimeError(f"missing stem {stem_id}")
-            mean_db = mean_volume_db(str(wav))
+            mean_db = mean_volume_db(str(path))
             notes: list[dict] = []
+            variants = None
             if stem_id in NOTE_STEM_IDS and not is_quiet(mean_db):
-                notes = notes_from_audio(str(wav))
-            stems.append(stem_payload(stem_id, mean_db, notes))
+                notes = read_basic(path)
+                if on_variant is not None and roformer_dir is not None:
+                    variants, done = _variants(stem_id, path, roformer_dir, Path(work), done, on_variant)
+                    if stem_id == "piano":
+                        notes = _variant_notes(variants, "demucs-basic", notes)
+            stems.append(stem_payload(stem_id, mean_db, notes, variants))
         return stems
     finally:
         shutil.rmtree(work, ignore_errors=True)
+
+
+def _variant_notes(variants: list[dict], variant_id: str, fallback: list[dict]) -> list[dict]:
+    for variant in variants:
+        if variant["id"] == variant_id:
+            return list(variant["notes"])
+    return fallback
+
+
+def _variants(stem_id, demucs_wav, roformer_dir, work, done, on_variant):
+    roformer_wav = _find_wav(roformer_dir, stem_id)
+    packed = []
+    if stem_id == "piano":
+        for variant_id, separator, reader in PIANO_VARIANTS:
+            source = demucs_wav if separator == "demucs" else roformer_wav
+            packed.append(
+                {
+                    "id": variant_id,
+                    "separator": separator,
+                    "reader": reader,
+                    "notes": read_piano(reader, source, work),
+                }
+            )
+            done += 1
+            on_variant(done)
+        return packed, done
+    packed.append(
+        {"id": "demucs-basic", "separator": "demucs", "reader": "basic", "notes": read_basic(demucs_wav)}
+    )
+    packed.append(
+        {
+            "id": "roformer-basic",
+            "separator": "roformer",
+            "reader": "basic",
+            "notes": read_basic(roformer_wav),
+        }
+    )
+    return packed, done
+
+
+def _find_wav(folder: Path, stem_id: str) -> Path:
+    matches = [
+        path
+        for path in folder.rglob("*.wav")
+        if stem_id in path.stem.lower() and "instrumental" not in path.stem.lower()
+    ]
+    if len(matches) != 1:
+        names = ", ".join(path.name for path in folder.rglob("*.wav"))
+        raise RuntimeError(f"expected one {stem_id} wav, found {names}")
+    return matches[0]
+
+
+def separate_roformer(wav: Path, dest: Path) -> Path:
+    """One BS-RoFormer SW pass. The session is closed so the card is free for the next model."""
+    from bs_roformer import BSRoformerSession
+
+    inbox = dest.parent / "roformer-in"
+    inbox.mkdir(parents=True, exist_ok=True)
+    staged = inbox / "song.wav"
+    if staged.resolve() != wav.resolve():
+        shutil.copyfile(wav, staged)
+    dest.mkdir(parents=True, exist_ok=True)
+    with BSRoformerSession(device="cuda") as session:
+        session.infer(str(inbox), store_dir=str(dest))
+    return dest
 
 
 def separate(audio_path: str, out_dir: str, on_pass=None) -> Path:
@@ -138,6 +217,7 @@ def run_job(src: Path, job_id: str) -> list[dict]:
             src,
             on_stage=lambda stage: jobs.mark_stage(job_id, stage),
             on_pass=lambda done: jobs.mark_passes(job_id, done),
+            on_variant=lambda done: jobs.mark_variants(job_id, done),
         )
     except audio_in.NoAudio as exc:
         raise jobs.JobFailed("This file has no audio.", "no_audio") from exc
@@ -199,7 +279,13 @@ async def create_job(file: UploadFile = File(...)):
         job_id = await run_in_threadpool(jobs.create, suffix, data)
     except jobs.QueueFull:
         return _reject(429, "queue_full", "The queue is full. Try again in a few minutes.")
-    return {"id": job_id, "passes_total": jobs.PASSES_TOTAL, "passes_done": 0}
+    return {
+        "id": job_id,
+        "passes_total": jobs.PASSES_TOTAL,
+        "passes_done": 0,
+        "variants_total": VARIANTS_TOTAL,
+        "variants_done": 0,
+    }
 
 
 @app.get("/v1/jobs/{job_id}")

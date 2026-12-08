@@ -326,6 +326,33 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String variantsDone(int done, int total) {
+    return '$done de $total variantes';
+  }
+
+  @override
+  String get variantDemucsBasic => 'Demucs · Basic Pitch';
+
+  @override
+  String get variantDemucsTranskun => 'Demucs · Transkun';
+
+  @override
+  String get variantDemucsBytedance => 'Demucs · ByteDance';
+
+  @override
+  String get variantRoformerBasic => 'RoFormer · Basic Pitch';
+
+  @override
+  String get variantRoformerTranskun => 'RoFormer · Transkun';
+
+  @override
+  String get variantRoformerBytedance => 'RoFormer · ByteDance';
+
+  @override
+  String get creditBytedance =>
+      'Notas de piano de Kong, Li, Song, Wan y Wang, CC BY 4.0';
+
+  @override
   String get playTrainer => 'Tocar en el entrenador';
 
   @override

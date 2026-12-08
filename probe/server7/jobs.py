@@ -15,6 +15,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from passes import PASSES_TOTAL
+from readers import VARIANTS_TOTAL
 from stems import STEM_IDS
 
 log = logging.getLogger(__name__)
@@ -105,6 +106,8 @@ def create(suffix: str, data: bytes) -> str:
         "stems": None,
         "passes_total": PASSES_TOTAL,
         "passes_done": 0,
+        "variants_total": VARIANTS_TOTAL,
+        "variants_done": 0,
     }
     audio.write_bytes(data)
     with _file_lock:
@@ -151,6 +154,23 @@ def mark_passes(job_id: str, done: int) -> None:
         if done <= current:
             return
         job["passes_done"] = done
+        _write(job)
+
+
+def mark_variants(job_id: str, done: int) -> None:
+    """Write the count only after another piano variant has finished."""
+    if isinstance(done, bool) or not isinstance(done, int) or done < 0:
+        return
+    with _file_lock:
+        job = _read(job_id)
+        if job is None or job["state"] in ("done", "error"):
+            return
+        total = int(job.get("variants_total") or VARIANTS_TOTAL)
+        done = min(done, total)
+        current = int(job.get("variants_done") or 0)
+        if done <= current:
+            return
+        job["variants_done"] = done
         _write(job)
 
 
@@ -218,6 +238,8 @@ def public_view(job_id: str) -> dict | None:
             "stems": job["stems"],
             "passes_total": int(job.get("passes_total") or PASSES_TOTAL),
             "passes_done": int(job.get("passes_done") or 0),
+            "variants_total": int(job.get("variants_total") or 0),
+            "variants_done": int(job.get("variants_done") or 0),
         }
 
 

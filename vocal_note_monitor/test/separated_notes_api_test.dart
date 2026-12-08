@@ -14,6 +14,8 @@ void main() {
     expect(readingLabel(text, 0, 10), '0 of 10 done');
     expect(readingLabel(text, 2, 10), '2 of 10 done');
     expect(readingLabel(text, 10, 10), 'Reading notes…');
+    expect(readingLabel(text, 10, 10, variantsDone: 2, variantsTotal: 6), '2 of 6 variants');
+    expect(readingLabel(text, 10, 10, variantsDone: 6, variantsTotal: 6), 'Reading notes…');
   });
 
   test('the queue reports each finished pass, then six tracks', () async {

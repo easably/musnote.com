@@ -418,6 +418,7 @@
   const STEM_ORDER = ['vocals', 'piano', 'guitar', 'bass', 'other', 'drums'];
   let stems = [];
   let chosenStem = '';
+  const chosenVariant = {};
 
   function sleep(ms) {
     return new Promise((resolve) => setTimeout(resolve, ms));
@@ -436,7 +437,7 @@
     return busy ? busy.querySelector('.notes-reading') : null;
   }
 
-  function paintPasses(done, total) {
+  function paintPasses(done, total, variantsDone, variantsTotal) {
     const line = readingLine();
     if (!line) return;
     const finished = Number(done);
@@ -444,6 +445,13 @@
     if (Number.isFinite(finished) && Number.isFinite(all) && all > 0 && finished < all) {
       const tpl = msg('msgPasses') || '{done} of {total} done';
       line.textContent = tpl.replaceAll('{done}', String(finished)).replaceAll('{total}', String(all));
+      return;
+    }
+    const ready = Number(variantsDone);
+    const variants = Number(variantsTotal);
+    if (Number.isFinite(ready) && Number.isFinite(variants) && variants > 0 && ready < variants) {
+      const tpl = msg('msgVariants') || '{done} of {total} variants';
+      line.textContent = tpl.replaceAll('{done}', String(ready)).replaceAll('{total}', String(variants));
       return;
     }
     line.textContent = msg('msgBusy');
@@ -487,7 +495,66 @@
     }
     showPanelState('result');
     setStatus('');
-    showNotes(stem.notes, !!stem.clipped);
+    showVariantRow(stem);
+    const picked = activeVariant(stem);
+    showNotes(picked.notes, !!picked.clipped);
+  }
+
+  function activeVariant(stem) {
+    const list = Array.isArray(stem.variants) ? stem.variants : [];
+    const wanted = chosenVariant[stem.id];
+    const found = list.find((item) => item.id === wanted && Array.isArray(item.notes) && item.notes.length);
+    if (found) return { notes: found.notes, clipped: !!found.clipped, id: found.id };
+    return { notes: stem.notes, clipped: !!stem.clipped, id: '' };
+  }
+
+  function variantTitle(variant) {
+    const key = 'variant' + variant.separator.charAt(0).toUpperCase() + variant.separator.slice(1)
+      + variant.reader.charAt(0).toUpperCase() + variant.reader.slice(1);
+    return panel.dataset[key] || (variant.separator + ' · ' + variant.reader);
+  }
+
+  function showVariantRow(stem) {
+    let row = document.getElementById('notes-variants');
+    if (!row) {
+      row = document.createElement('div');
+      row.id = 'notes-variants';
+      row.className = 'notes-variants';
+      const stemsRow = document.getElementById('notes-stems');
+      if (stemsRow && stemsRow.parentNode) stemsRow.parentNode.insertBefore(row, stemsRow.nextSibling);
+      else panel.appendChild(row);
+    }
+    row.replaceChildren();
+    const list = (Array.isArray(stem.variants) ? stem.variants : []).filter(
+      (item) => Array.isArray(item.notes) && item.notes.length,
+    );
+    if (list.length < 2) {
+      const credit = document.getElementById('notes-credit');
+      if (credit) credit.hidden = true;
+      return;
+    }
+    const active = activeVariant(stem);
+    for (const variant of list) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = variantTitle(variant) + ' · ' + variant.notes.length;
+      button.classList.toggle('is-on', variant.id === active.id || (!active.id && variant.id === 'demucs-basic'));
+      button.addEventListener('click', () => {
+        chosenVariant[stem.id] = variant.id;
+        showStem(stem.id);
+      });
+      row.appendChild(button);
+    }
+    let credit = document.getElementById('notes-credit');
+    if (!credit) {
+      credit = document.createElement('p');
+      credit.id = 'notes-credit';
+      credit.className = 'notes-credit';
+      row.after(credit);
+    }
+    const shown = list.find((item) => item.id === (chosenVariant[stem.id] || active.id));
+    credit.hidden = !shown || shown.reader !== 'bytedance';
+    credit.textContent = msg('creditBytedance');
   }
 
   function showStemRow(list) {
@@ -544,7 +611,7 @@
       failRead(false);
       return;
     }
-    paintPasses(created.passes_done, created.passes_total);
+    paintPasses(created.passes_done, created.passes_total, created.variants_done, created.variants_total);
 
     const deadline = Date.now() + 30 * 60 * 1000;
     let misses = 0;
@@ -572,7 +639,7 @@
         failRead(false);
         return;
       }
-      paintPasses(view.passes_done, view.passes_total);
+      paintPasses(view.passes_done, view.passes_total, view.variants_done, view.variants_total);
       if (view.state === 'error') {
         failRead(false);
         return;

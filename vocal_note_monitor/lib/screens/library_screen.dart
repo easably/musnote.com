@@ -318,6 +318,8 @@ class _RecordingCard extends StatelessWidget {
                           !recording.hasPlayableNotes,
                       passesDone: recording.passesDone,
                       passesTotal: recording.passesTotal,
+                      variantsDone: recording.variantsDone,
+                      variantsTotal: recording.variantsTotal,
                     ),
                   ],
                 ),
@@ -366,12 +368,16 @@ class _StatusChip extends StatelessWidget {
     required this.quiet,
     required this.passesDone,
     required this.passesTotal,
+    required this.variantsDone,
+    required this.variantsTotal,
   });
 
   final RecordingStatus status;
   final bool quiet;
   final int? passesDone;
   final int? passesTotal;
+  final int? variantsDone;
+  final int? variantsTotal;
 
   @override
   Widget build(BuildContext context) {
@@ -381,7 +387,7 @@ class _StatusChip extends StatelessWidget {
         : switch (status) {
             RecordingStatus.raw => (text.statusRaw, MusnoteColors.muted, const Color(0xFFF1F4F3)),
             RecordingStatus.reading => (
-                readingLabel(text, passesDone, passesTotal),
+                readingLabel(text, passesDone, passesTotal, variantsDone: variantsDone, variantsTotal: variantsTotal),
                 const Color(0xFF92400E),
                 const Color(0xFFFEF3C7),
               ),

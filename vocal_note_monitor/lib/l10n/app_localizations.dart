@@ -690,6 +690,54 @@ abstract class AppLocalizations {
   /// **'{done} of {total} done'**
   String passesDone(int done, int total);
 
+  /// No description provided for @variantsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} variants'**
+  String variantsDone(int done, int total);
+
+  /// No description provided for @variantDemucsBasic.
+  ///
+  /// In en, this message translates to:
+  /// **'Demucs · Basic Pitch'**
+  String get variantDemucsBasic;
+
+  /// No description provided for @variantDemucsTranskun.
+  ///
+  /// In en, this message translates to:
+  /// **'Demucs · Transkun'**
+  String get variantDemucsTranskun;
+
+  /// No description provided for @variantDemucsBytedance.
+  ///
+  /// In en, this message translates to:
+  /// **'Demucs · ByteDance'**
+  String get variantDemucsBytedance;
+
+  /// No description provided for @variantRoformerBasic.
+  ///
+  /// In en, this message translates to:
+  /// **'RoFormer · Basic Pitch'**
+  String get variantRoformerBasic;
+
+  /// No description provided for @variantRoformerTranskun.
+  ///
+  /// In en, this message translates to:
+  /// **'RoFormer · Transkun'**
+  String get variantRoformerTranskun;
+
+  /// No description provided for @variantRoformerBytedance.
+  ///
+  /// In en, this message translates to:
+  /// **'RoFormer · ByteDance'**
+  String get variantRoformerBytedance;
+
+  /// No description provided for @creditBytedance.
+  ///
+  /// In en, this message translates to:
+  /// **'Piano notes by Kong, Li, Song, Wan and Wang, CC BY 4.0'**
+  String get creditBytedance;
+
   /// No description provided for @playTrainer.
   ///
   /// In en, this message translates to:

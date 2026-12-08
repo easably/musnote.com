@@ -65,10 +65,38 @@ String? knownError(AppLocalizations l, String code) {
 String shownError(AppLocalizations l, String code) => knownError(l, code) ?? code;
 
 /// While a pass is still running, say how many of the ten are finished.
-/// After the last one, the screen goes back to reading the notes.
-String readingLabel(AppLocalizations l, int? done, int? total) {
+/// After that, say how many note variants are finished. Then the notes line.
+String readingLabel(
+  AppLocalizations l,
+  int? done,
+  int? total, {
+  int? variantsDone,
+  int? variantsTotal,
+}) {
   if (done != null && total != null && total > 0 && done < total) {
     return l.passesDone(done, total);
   }
+  if (variantsDone != null && variantsTotal != null && variantsTotal > 0 && variantsDone < variantsTotal) {
+    return l.variantsDone(variantsDone, variantsTotal);
+  }
   return l.reading;
+}
+
+String variantName(AppLocalizations l, String id) {
+  switch (id) {
+    case 'demucs-basic':
+      return l.variantDemucsBasic;
+    case 'demucs-transkun':
+      return l.variantDemucsTranskun;
+    case 'demucs-bytedance':
+      return l.variantDemucsBytedance;
+    case 'roformer-basic':
+      return l.variantRoformerBasic;
+    case 'roformer-transkun':
+      return l.variantRoformerTranskun;
+    case 'roformer-bytedance':
+      return l.variantRoformerBytedance;
+    default:
+      return id;
+  }
 }

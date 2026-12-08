@@ -19,7 +19,22 @@ RUN pip install --no-cache-dir \
         --extra-index-url https://download.pytorch.org/whl/cu128 \
     && python -c "import torch; assert 'cu128' in torch.__version__, torch.__version__"
 
-COPY app.py audio_in.py jobs.py notes.py passes.py stems.py measure_passes.py ./
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git build-essential wget \
+    && rm -rf /var/lib/apt/lists/*
+RUN pip install --no-cache-dir \
+        "bs-roformer-infer @ git+https://github.com/openmirlab/bs-roformer-infer.git" \
+        transkun \
+        piano_transcription_inference \
+    && pip install --no-cache-dir \
+        torch==2.11.0+cu128 torchaudio==2.11.0+cu128 \
+        --extra-index-url https://download.pytorch.org/whl/cu128 \
+    && pip install --no-cache-dir 'numpy>=1.26.4,<2'
+RUN mkdir -p /var/cache/piano \
+    && wget -O /var/cache/piano/note_F1=0.9677_pedal_F1=0.9186.pth \
+        "https://zenodo.org/record/4034264/files/CRNN_note_F1%3D0.9677_pedal_F1%3D0.9186.pth?download=1"
+
+COPY app.py audio_in.py jobs.py notes.py passes.py readers.py stems.py measure_passes.py ./
 
 ENV DEMUCS_BIN=demucs \
     TORCH_HOME=/var/cache/torch

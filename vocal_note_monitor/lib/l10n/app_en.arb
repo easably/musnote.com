@@ -138,6 +138,20 @@
       "total": {"type": "int"}
     }
   },
+  "variantsDone": "{done} of {total} variants",
+  "@variantsDone": {
+    "placeholders": {
+      "done": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "variantDemucsBasic": "Demucs · Basic Pitch",
+  "variantDemucsTranskun": "Demucs · Transkun",
+  "variantDemucsBytedance": "Demucs · ByteDance",
+  "variantRoformerBasic": "RoFormer · Basic Pitch",
+  "variantRoformerTranskun": "RoFormer · Transkun",
+  "variantRoformerBytedance": "RoFormer · ByteDance",
+  "creditBytedance": "Piano notes by Kong, Li, Song, Wan and Wang, CC BY 4.0",
   "playTrainer": "Play in the trainer",
   "trainerSub": "{stem} · falling notes · turn the phone",
   "@trainerSub": {
