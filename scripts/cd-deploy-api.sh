@@ -12,46 +12,65 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 KEY="$(mktemp)"
-trap 'rm -f "$KEY"' EXIT
+SSH_CFG=""
+trap 'rm -f "$KEY" ${SSH_CFG:+"$SSH_CFG"}' EXIT
 printf '%s\n' "$SSH_PRIVATE_KEY" > "$KEY"
 chmod 600 "$KEY"
 
 KNOWN="$ROOT/deploy/known_hosts"
 # The router forward DEPLOY_HOST:1003 answers "no route to host".
 # The same machine is on the LAN. GitHub reaches it through server8.
-PROXY_JUMP=""
+# An ssh config file keeps the jump port and the host key check unambiguous.
 if [[ "$DEPLOY_HOST" == "185.152.136.209" && "$DEPLOY_PORT" == "1003" ]]; then
-  PROXY_JUMP="${DEPLOY_USER}@134.17.26.206:16422"
-  DEPLOY_HOST="192.168.1.130"
-  DEPLOY_PORT="22"
-fi
-SSH_OPTS=(
-  -i "$KEY"
-  -p "$DEPLOY_PORT"
-  -o IdentitiesOnly=yes
-  -o UserKnownHostsFile="$KNOWN"
-  -o StrictHostKeyChecking=yes
-  -o ServerAliveInterval=30
-  -o ServerAliveCountMax=120
-)
-RSYNC_RSH="ssh -i $KEY -p $DEPLOY_PORT -o IdentitiesOnly=yes -o UserKnownHostsFile=$KNOWN -o StrictHostKeyChecking=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=120"
-if [[ -n "$PROXY_JUMP" ]]; then
-  SSH_OPTS+=(-o "ProxyJump=${PROXY_JUMP}")
-  RSYNC_RSH+=" -o ProxyJump=${PROXY_JUMP}"
-fi
-export RSYNC_RSH
+  SSH_CFG="$(mktemp)"
+  cat > "$SSH_CFG" <<EOF
+Host musnote-jump
+  HostName 134.17.26.206
+  Port 16422
+  User ${DEPLOY_USER}
+  IdentityFile ${KEY}
+  IdentitiesOnly yes
+  UserKnownHostsFile ${KNOWN}
+  StrictHostKeyChecking yes
+  HostKeyAlgorithms ssh-ed25519
 
-ssh "${SSH_OPTS[@]}" "${DEPLOY_USER}@${DEPLOY_HOST}" "mkdir -p '$DEPLOY_PATH'"
+Host musnote-target
+  HostName 192.168.1.130
+  Port 22
+  User ${DEPLOY_USER}
+  IdentityFile ${KEY}
+  IdentitiesOnly yes
+  UserKnownHostsFile ${KNOWN}
+  StrictHostKeyChecking yes
+  HostKeyAlgorithms ssh-ed25519
+  ProxyJump musnote-jump
+EOF
+  SSH_OPTS=(-F "$SSH_CFG")
+  SSH_DEST="musnote-target"
+else
+  SSH_OPTS=(
+    -i "$KEY"
+    -p "$DEPLOY_PORT"
+    -o IdentitiesOnly=yes
+    -o UserKnownHostsFile="$KNOWN"
+    -o StrictHostKeyChecking=yes
+    -o ServerAliveInterval=30
+    -o ServerAliveCountMax=120
+  )
+  SSH_DEST="${DEPLOY_USER}@${DEPLOY_HOST}"
+fi
 
-rsync -az --delete \
+ssh "${SSH_OPTS[@]}" "$SSH_DEST" "mkdir -p '$DEPLOY_PATH'"
+
+rsync -az --delete -e "ssh ${SSH_OPTS[*]}" \
   --exclude __pycache__/ \
   --exclude .venv/ \
   --exclude tests/ \
-  "$ROOT/api/" "${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/"
+  "$ROOT/api/" "${SSH_DEST}:${DEPLOY_PATH}/"
 
 # Build can take several minutes (audio libraries). Health is checked after compose returns.
 # 8095 is the host port in api/docker-compose.yml.
-ssh "${SSH_OPTS[@]}" "${DEPLOY_USER}@${DEPLOY_HOST}" \
+ssh "${SSH_OPTS[@]}" "$SSH_DEST" \
   "DEPLOY_PATH='$DEPLOY_PATH' bash -s" <<'EOF'
 set -euo pipefail
 cd "$DEPLOY_PATH"
