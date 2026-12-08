@@ -17,6 +17,14 @@ printf '%s\n' "$SSH_PRIVATE_KEY" > "$KEY"
 chmod 600 "$KEY"
 
 KNOWN="$ROOT/deploy/known_hosts"
+# The router forward DEPLOY_HOST:1003 answers "no route to host".
+# The same machine is on the LAN. GitHub reaches it through server8.
+PROXY_JUMP=""
+if [[ "$DEPLOY_HOST" == "185.152.136.209" && "$DEPLOY_PORT" == "1003" ]]; then
+  PROXY_JUMP="${DEPLOY_USER}@134.17.26.206:16422"
+  DEPLOY_HOST="192.168.1.130"
+  DEPLOY_PORT="22"
+fi
 SSH_OPTS=(
   -i "$KEY"
   -p "$DEPLOY_PORT"
@@ -26,7 +34,12 @@ SSH_OPTS=(
   -o ServerAliveInterval=30
   -o ServerAliveCountMax=120
 )
-export RSYNC_RSH="ssh -i $KEY -p $DEPLOY_PORT -o IdentitiesOnly=yes -o UserKnownHostsFile=$KNOWN -o StrictHostKeyChecking=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=120"
+RSYNC_RSH="ssh -i $KEY -p $DEPLOY_PORT -o IdentitiesOnly=yes -o UserKnownHostsFile=$KNOWN -o StrictHostKeyChecking=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=120"
+if [[ -n "$PROXY_JUMP" ]]; then
+  SSH_OPTS+=(-o "ProxyJump=${PROXY_JUMP}")
+  RSYNC_RSH+=" -o ProxyJump=${PROXY_JUMP}"
+fi
+export RSYNC_RSH
 
 ssh "${SSH_OPTS[@]}" "${DEPLOY_USER}@${DEPLOY_HOST}" "mkdir -p '$DEPLOY_PATH'"
 
