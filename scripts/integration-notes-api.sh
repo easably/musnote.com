@@ -18,14 +18,43 @@ KNOWN="$ROOT/deploy/known_hosts"
 # Host port from api/docker-compose.yml. Not published on the public internet.
 REMOTE_PORT=8095
 LOCAL_PORT="${NOTES_LOCAL_PORT:-18095}"
-ssh -i "$KEY" -p "$DEPLOY_PORT" -o IdentitiesOnly=yes \
-  -o UserKnownHostsFile="$KNOWN" -o StrictHostKeyChecking=yes \
-  -N -L "${LOCAL_PORT}:127.0.0.1:${REMOTE_PORT}" \
-  "${DEPLOY_USER}@${DEPLOY_HOST}" &
+# Same path as cd-deploy-api.sh: the public port 1003 does not accept SSH.
+SSH_CFG=""
+if [[ "$DEPLOY_HOST" == "185.152.136.209" && "$DEPLOY_PORT" == "1003" ]]; then
+  SSH_CFG="$(mktemp)"
+  cat > "$SSH_CFG" <<EOF
+Host musnote-jump
+  HostName 134.17.26.206
+  Port 16422
+  User ${DEPLOY_USER}
+  IdentityFile ${KEY}
+  IdentitiesOnly yes
+  UserKnownHostsFile ${KNOWN}
+  StrictHostKeyChecking yes
+  HostKeyAlgorithms ssh-ed25519
+
+Host musnote-target
+  HostName 192.168.1.130
+  Port 22
+  User ${DEPLOY_USER}
+  IdentityFile ${KEY}
+  IdentitiesOnly yes
+  UserKnownHostsFile ${KNOWN}
+  StrictHostKeyChecking yes
+  HostKeyAlgorithms ssh-ed25519
+  ProxyJump musnote-jump
+EOF
+  ssh -F "$SSH_CFG" -N -L "${LOCAL_PORT}:127.0.0.1:${REMOTE_PORT}" musnote-target &
+else
+  ssh -i "$KEY" -p "$DEPLOY_PORT" -o IdentitiesOnly=yes \
+    -o UserKnownHostsFile="$KNOWN" -o StrictHostKeyChecking=yes \
+    -N -L "${LOCAL_PORT}:127.0.0.1:${REMOTE_PORT}" \
+    "${DEPLOY_USER}@${DEPLOY_HOST}" &
+fi
 TUNNEL_PID=$!
 cleanup() {
   kill "$TUNNEL_PID" 2>/dev/null || true
-  rm -f "$KEY"
+  rm -f "$KEY" ${SSH_CFG:+"$SSH_CFG"}
 }
 trap cleanup EXIT
 
