@@ -22,7 +22,7 @@
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/css/design-tokens.css?v=20261121w">
-<link rel="stylesheet" href="/assets/css/chords.css?v=20261206a">
+<link rel="stylesheet" href="/assets/css/chords.css?v=20261208a">
 <script src="/assets/js/locale-by-country.js?v=20261128a"></script>
 </head>
 <body data-page="song">
@@ -40,11 +40,18 @@
     id="notes-panel"
     data-state="empty"
     data-msg-busy="Reading notes…"
+    data-msg-passes="{done} of {total} done"
+    data-stem-vocals="Vocals"
+    data-stem-piano="Piano"
+    data-stem-guitar="Guitar"
+    data-stem-bass="Bass"
+    data-stem-other="Other"
+    data-stem-drums="Drums"
     data-msg-empty="Choose an audio file first."
     data-msg-fail="Could not read notes from this audio."
     data-msg-offline="Note service is unavailable right now."
-    data-warn-mix="We do not separate voice and instruments yet. If the file has several parts, notes come from the whole recording: singing, piano, guitar, and noise."
-    data-warn-solo="We do not separate several parts. A solo piano or one melody is read as it is."
+    data-warn-mix="Each part has its own notes. Choose one below."
+    data-warn-solo="Each part has its own notes. Choose one below."
     data-msg-big="File is larger than 100 MB."
     data-msg-play="Play"
     data-msg-pause="Pause"
@@ -117,7 +124,7 @@
 <script src="/assets/js/chords-shared.js?v=20261120e"></script>
 <script src="/assets/js/notes-export.js?v=20261120e"></script>
 <script src="/assets/js/falling-notes.js?v=20261120g"></script>
-<script src="/assets/js/page-audio-to-piano-notes.js?v=20261206a"></script>
+<script src="/assets/js/page-audio-to-piano-notes.js?v=20261208a"></script>
 <p class="site-legal wrap"><a href="/privacy/">Privacy policy</a></p>
 </body>
 </html>

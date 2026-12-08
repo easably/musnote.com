@@ -323,6 +323,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get reading => 'Lettura delle note…';
 
   @override
+  String passesDone(int done, int total) {
+    return '$done di $total fatti';
+  }
+
+  @override
   String get playTrainer => 'Suona nel trainer';
 
   @override
@@ -444,6 +449,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get errStems => 'Il server non ha inviato sei tracce.';
+
+  @override
+  String get errQueue => 'La coda è piena. Riprova tra qualche minuto.';
 
   @override
   String get turnPhone => 'Ruota il telefono';

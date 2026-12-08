@@ -65,7 +65,7 @@ class RecordingStore extends ChangeNotifier {
         // A killed request must not stay on "reading" forever.
         loaded.add(
           recording.status == RecordingStatus.reading
-              ? recording.copyWith(status: RecordingStatus.raw)
+              ? recording.copyWith(status: RecordingStatus.raw, clearPasses: true)
               : recording,
         );
       }

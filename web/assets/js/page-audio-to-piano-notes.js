@@ -1,6 +1,6 @@
 /**
- * Home and song-to-notes: file → POST /v1/piano-notes → keys, player, MIDI, text.
- * Override: window.MUSNOTE_NOTES_API.
+ * Home and song-to-notes: file → POST /v1/jobs, then poll → keys, player, MIDI, text.
+ * Override: window.MUSNOTE_NOTES_API or ?api=https://…
  * Empty state is the large drop zone. After notes arrive it collapses to a file row.
  * #notes-kb stays in the result block; falling-notes.js draws its lane above that svg.
  */
@@ -34,7 +34,9 @@
 
   const host = location.hostname;
   const local = host === 'localhost' || host === '127.0.0.1';
+  const fromQuery = new URLSearchParams(location.search).get('api');
   const API = (
+    fromQuery ||
     window.MUSNOTE_NOTES_API ||
     (local ? 'http://127.0.0.1:8095' : 'https://api.musnote.com')
   ).replace(/\/$/, '');
@@ -65,6 +67,7 @@
   let originAudio = 0;
   let originPos = 0;
   let gen = 0;
+  let jobGen = 0;
   let paintFrame = 0;
   let seeking = false;
   let fileName = 'audio';
@@ -412,41 +415,71 @@
     transcribe(file);
   }
 
-  async function transcribe(file) {
-    setStatus('');
-    showPanelState('loading');
-    setBusy(true);
-    setControls(false);
-    haltAt(0, false);
+  const STEM_ORDER = ['vocals', 'piano', 'guitar', 'bass', 'other', 'drums'];
+  let stems = [];
+  let chosenStem = '';
 
-    const form = new FormData();
-    form.append('file', file, file.name || 'audio.wav');
+  function sleep(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
 
-    let res;
-    try {
-      res = await fetch(API + '/v1/piano-notes', { method: 'POST', body: form });
-    } catch (_) {
-      setBusy(false);
-      showPanelState(notes.length ? 'result' : 'empty');
-      setStatus(msg('msgOffline'), 'bad');
-      setControls(!!notes.length);
+  function stemTitle(id) {
+    const key = 'stem' + id.charAt(0).toUpperCase() + id.slice(1);
+    return panel.dataset[key] || id;
+  }
+
+  function stemPlayable(stem) {
+    return !!(stem && stem.id !== 'drums' && !stem.empty && Array.isArray(stem.notes) && stem.notes.length);
+  }
+
+  function readingLine() {
+    return busy ? busy.querySelector('.notes-reading') : null;
+  }
+
+  function paintPasses(done, total) {
+    const line = readingLine();
+    if (!line) return;
+    const finished = Number(done);
+    const all = Number(total);
+    if (Number.isFinite(finished) && Number.isFinite(all) && all > 0 && finished < all) {
+      const tpl = msg('msgPasses') || '{done} of {total} done';
+      line.textContent = tpl.replaceAll('{done}', String(finished)).replaceAll('{total}', String(all));
       return;
     }
+    line.textContent = msg('msgBusy');
+  }
 
-    let data = null;
-    try {
-      data = await res.json();
-    } catch (_) {}
-
+  function failRead(offline) {
     setBusy(false);
-    if (!res.ok) {
-      showPanelState(notes.length ? 'result' : 'empty');
-      setStatus(msg('msgFail'), 'bad');
-      setControls(!!notes.length);
-      return;
+    showPanelState(notes.length ? 'result' : 'empty');
+    setStatus(msg(offline ? 'msgOffline' : 'msgFail'), 'bad');
+    setControls(!!notes.length);
+  }
+
+  function pickStemId(list) {
+    const intent = selectedTrack();
+    const wanted = intent === 'voice' ? 'vocals' : intent === 'piano' ? 'piano' : 'piano';
+    const playable = list.filter(stemPlayable);
+    const named = playable.find((stem) => stem.id === wanted);
+    if (named) return named.id;
+    if (intent === 'whole') {
+      const piano = playable.find((stem) => stem.id === 'piano');
+      if (piano) return piano.id;
     }
-    const found = Array.isArray(data && data.notes) ? data.notes : [];
-    if (!found.length) {
+    playable.sort((a, b) => b.notes.length - a.notes.length);
+    return playable.length ? playable[0].id : '';
+  }
+
+  function showStem(id) {
+    chosenStem = id;
+    const stem = stems.find((item) => item.id === id);
+    const row = document.getElementById('notes-stems');
+    if (row) {
+      row.querySelectorAll('button').forEach((button) => {
+        button.classList.toggle('is-on', button.dataset.stem === id);
+      });
+    }
+    if (!stem || !stemPlayable(stem)) {
       showPanelState('empty');
       setStatus(msg('msgFail'), 'bad');
       showNotes([], false);
@@ -454,7 +487,117 @@
     }
     showPanelState('result');
     setStatus('');
-    showNotes(found, !!(data && data.clipped));
+    showNotes(stem.notes, !!stem.clipped);
+  }
+
+  function showStemRow(list) {
+    let row = document.getElementById('notes-stems');
+    if (!row) {
+      row = document.createElement('div');
+      row.id = 'notes-stems';
+      row.className = 'notes-stems';
+      if (summary && summary.parentNode) summary.parentNode.insertBefore(row, summary);
+      else panel.appendChild(row);
+    }
+    row.replaceChildren();
+    for (const id of STEM_ORDER) {
+      const stem = list.find((item) => item.id === id);
+      if (!stem) continue;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.stem = id;
+      const count = Array.isArray(stem.notes) ? stem.notes.length : 0;
+      button.textContent = stemTitle(id) + (count ? ' · ' + count : '');
+      button.disabled = !stemPlayable(stem);
+      button.addEventListener('click', () => showStem(id));
+      row.appendChild(button);
+    }
+  }
+
+  async function transcribe(file) {
+    const mine = ++jobGen;
+    setStatus('');
+    showPanelState('loading');
+    setBusy(true);
+    setControls(false);
+    haltAt(0, false);
+    paintPasses(0, 10);
+
+    const form = new FormData();
+    form.append('file', file, file.name || 'audio.wav');
+
+    let createdRes;
+    try {
+      createdRes = await fetch(API + '/v1/jobs', { method: 'POST', body: form });
+    } catch (_) {
+      if (mine !== jobGen) return;
+      failRead(true);
+      return;
+    }
+    if (mine !== jobGen) return;
+
+    let created = null;
+    try {
+      created = await createdRes.json();
+    } catch (_) {}
+    if (!createdRes.ok || !created || !created.id) {
+      failRead(false);
+      return;
+    }
+    paintPasses(created.passes_done, created.passes_total);
+
+    const deadline = Date.now() + 30 * 60 * 1000;
+    let misses = 0;
+    while (Date.now() < deadline) {
+      if (mine !== jobGen) return;
+      let statusRes;
+      try {
+        statusRes = await fetch(API + '/v1/jobs/' + encodeURIComponent(created.id));
+        misses = 0;
+      } catch (_) {
+        misses += 1;
+        if (misses > 5) {
+          if (mine === jobGen) failRead(true);
+          return;
+        }
+        await sleep(1000);
+        continue;
+      }
+      if (mine !== jobGen) return;
+      let view = null;
+      try {
+        view = await statusRes.json();
+      } catch (_) {}
+      if (!statusRes.ok || !view) {
+        failRead(false);
+        return;
+      }
+      paintPasses(view.passes_done, view.passes_total);
+      if (view.state === 'error') {
+        failRead(false);
+        return;
+      }
+      if (view.state === 'done') {
+        setBusy(false);
+        stems = Array.isArray(view.stems) ? view.stems : [];
+        if (stems.length !== 6) {
+          failRead(false);
+          return;
+        }
+        showStemRow(stems);
+        const picked = pickStemId(stems);
+        if (!picked) {
+          showPanelState('empty');
+          setStatus(msg('msgFail'), 'bad');
+          showNotes([], false);
+          return;
+        }
+        showStem(picked);
+        return;
+      }
+      await sleep(1000);
+    }
+    if (mine === jobGen) failRead(false);
   }
 
   function downloadMidi() {

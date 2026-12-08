@@ -316,6 +316,8 @@ class _RecordingCard extends StatelessWidget {
                       status: recording.status,
                       quiet: recording.status == RecordingStatus.ready &&
                           !recording.hasPlayableNotes,
+                      passesDone: recording.passesDone,
+                      passesTotal: recording.passesTotal,
                     ),
                   ],
                 ),
@@ -359,10 +361,17 @@ class _SourceBadge extends StatelessWidget {
 }
 
 class _StatusChip extends StatelessWidget {
-  const _StatusChip({required this.status, required this.quiet});
+  const _StatusChip({
+    required this.status,
+    required this.quiet,
+    required this.passesDone,
+    required this.passesTotal,
+  });
 
   final RecordingStatus status;
   final bool quiet;
+  final int? passesDone;
+  final int? passesTotal;
 
   @override
   Widget build(BuildContext context) {
@@ -371,7 +380,11 @@ class _StatusChip extends StatelessWidget {
         ? (text.noNotes, MusnoteColors.muted, const Color(0xFFF1F4F3))
         : switch (status) {
             RecordingStatus.raw => (text.statusRaw, MusnoteColors.muted, const Color(0xFFF1F4F3)),
-            RecordingStatus.reading => (text.statusReading, const Color(0xFF92400E), const Color(0xFFFEF3C7)),
+            RecordingStatus.reading => (
+                readingLabel(text, passesDone, passesTotal),
+                const Color(0xFF92400E),
+                const Color(0xFFFEF3C7),
+              ),
             RecordingStatus.ready => (text.statusReady, MusnoteColors.green700, MusnoteColors.green50),
           };
     return Container(

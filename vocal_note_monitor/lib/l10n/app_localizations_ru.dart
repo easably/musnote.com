@@ -324,6 +324,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get reading => 'Читаем ноты…';
 
   @override
+  String passesDone(int done, int total) {
+    return '$done из $total готово';
+  }
+
+  @override
   String get playTrainer => 'Играть в тренажёре';
 
   @override
@@ -449,6 +454,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get errStems => 'Сервер вернул не шесть дорожек.';
+
+  @override
+  String get errQueue => 'Очередь заполнена. Попробуйте через несколько минут.';
 
   @override
   String get turnPhone => 'Поверните телефон';

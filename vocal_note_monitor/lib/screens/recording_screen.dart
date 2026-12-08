@@ -150,18 +150,34 @@ class _RecordingScreenState extends State<RecordingScreen>
   Future<void> _fetch(Recording recording) async {
     final store = context.read<RecordingStore>();
     await store.update(
-      recording.copyWith(status: RecordingStatus.reading, clearError: true),
+      recording.copyWith(status: RecordingStatus.reading, clearError: true, clearPasses: true),
     );
     try {
       final hadNotes = recording.hasPlayableNotes;
       final file = await store.audioFile(recording);
-      final stems = await _api.separatedNotes(file);
+      final stems = await _api.separatedNotes(
+        file,
+        onPasses: (done, total) async {
+          Recording? current;
+          for (final item in store.items) {
+            if (item.id == recording.id) current = item;
+          }
+          if (current == null || current.status != RecordingStatus.reading) return;
+          if (current.passesDone == done && current.passesTotal == total) return;
+          await store.update(current.copyWith(passesDone: done, passesTotal: total));
+        },
+      );
       final selected = defaultStemId(stems);
-      final updated = recording.copyWith(
+      Recording latest = recording;
+      for (final item in store.items) {
+        if (item.id == recording.id) latest = item;
+      }
+      final updated = latest.copyWith(
         status: RecordingStatus.ready,
         stems: stems,
         selectedStemId: selected,
         clearError: true,
+        clearPasses: true,
       );
       await store.update(updated);
       if (updated.hasPlayableNotes && mounted) {
@@ -172,7 +188,7 @@ class _RecordingScreenState extends State<RecordingScreen>
       }
     } on SeparatedNotesException catch (error) {
       await store.update(
-        recording.copyWith(status: RecordingStatus.raw, error: error.message),
+        recording.copyWith(status: RecordingStatus.raw, error: error.message, clearPasses: true),
       );
     }
   }
@@ -217,7 +233,7 @@ class _RecordingScreenState extends State<RecordingScreen>
           ),
           const SizedBox(height: 16),
           if (recording.status == RecordingStatus.reading)
-            const _Reading()
+            _Reading(done: recording.passesDone, total: recording.passesTotal)
           else if (recording.status != RecordingStatus.ready) ...[
             if (recording.error != null)
               Padding(
@@ -420,7 +436,10 @@ IconData _sourceIcon(RecordingSource source) {
 }
 
 class _Reading extends StatelessWidget {
-  const _Reading();
+  const _Reading({required this.done, required this.total});
+
+  final int? done;
+  final int? total;
 
   @override
   Widget build(BuildContext context) {
@@ -433,7 +452,7 @@ class _Reading extends StatelessWidget {
           fit: BoxFit.contain,
         ),
         const SizedBox(height: 8),
-        Text(t(context).reading),
+        Text(readingLabel(t(context), done, total)),
       ],
     );
   }

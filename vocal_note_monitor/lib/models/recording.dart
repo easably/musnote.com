@@ -16,6 +16,8 @@ class Recording {
     this.stems = const [],
     this.selectedStemId,
     this.error,
+    this.passesDone,
+    this.passesTotal,
   });
 
   final String id;
@@ -28,6 +30,8 @@ class Recording {
   final List<StemNotes> stems;
   final String? selectedStemId;
   final String? error;
+  final int? passesDone;
+  final int? passesTotal;
 
   StemNotes? get selected {
     final current = stemById(stems, selectedStemId);
@@ -45,6 +49,9 @@ class Recording {
     String? selectedStemId,
     String? error,
     bool clearError = false,
+    int? passesDone,
+    int? passesTotal,
+    bool clearPasses = false,
   }) {
     return Recording(
       id: id,
@@ -57,6 +64,8 @@ class Recording {
       stems: stems ?? this.stems,
       selectedStemId: selectedStemId ?? this.selectedStemId,
       error: clearError ? null : (error ?? this.error),
+      passesDone: clearPasses ? null : (passesDone ?? this.passesDone),
+      passesTotal: clearPasses ? null : (passesTotal ?? this.passesTotal),
     );
   }
 
@@ -83,6 +92,8 @@ class Recording {
       stems: stems,
       selectedStemId: json['selected_stem_id'] as String?,
       error: json['error'] as String?,
+      passesDone: (json['passes_done'] as num?)?.round(),
+      passesTotal: (json['passes_total'] as num?)?.round(),
     );
   }
 
@@ -97,6 +108,8 @@ class Recording {
     'stems': [for (final stem in stems) stem.toJson()],
     'selected_stem_id': selectedStemId,
     'error': error,
+    'passes_done': passesDone,
+    'passes_total': passesTotal,
   };
 }
 

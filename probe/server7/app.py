@@ -7,7 +7,6 @@ Demucs weights are not cleared for the product; this process stays on the probe 
 from __future__ import annotations
 
 import logging
-import os
 import shutil
 import subprocess
 import tempfile
@@ -15,23 +14,32 @@ from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.concurrency import run_in_threadpool
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 import audio_in
 import jobs
 from notes import notes_from_audio
+from passes import PASSES_TOTAL, PassWatch
 from stems import NOTE_STEM_IDS, STEM_IDS, is_quiet, parse_mean_volume_db, stem_payload
 
 log = logging.getLogger(__name__)
 
 MAX_BYTES = 100 * 1024 * 1024
 
-DEMUCS_BIN = os.environ.get(
-    "DEMUCS_BIN",
-    "/home/admin2/musnote-separate/venv/bin/demucs",
-)
-
 app = FastAPI(title="MusNote stem probe")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "https://musnote.com",
+        "https://www.musnote.com",
+        "http://localhost:8080",
+        "http://127.0.0.1:8080",
+    ],
+    allow_methods=["POST", "GET"],
+    allow_headers=["*"],
+)
+_separator = None
 
 
 @app.on_event("startup")
@@ -49,7 +57,17 @@ def mean_volume_db(path: str) -> float | None:
     return parse_mean_volume_db(proc.stderr)
 
 
-def build_stems(src: Path, on_stage=None) -> list[dict]:
+def get_separator():
+    """One model for the life of this process. The GPU lock keeps calls one at a time."""
+    global _separator
+    if _separator is None:
+        from demucs.api import Separator
+
+        _separator = Separator(model="htdemucs_6s", shifts=PASSES_TOTAL, progress=False)
+    return _separator
+
+
+def build_stems(src: Path, on_stage=None, on_pass=None) -> list[dict]:
     """Separate one file and read notes. on_stage is how a queued job reports progress."""
 
     def stage(name: str) -> None:
@@ -62,7 +80,7 @@ def build_stems(src: Path, on_stage=None) -> list[dict]:
         wav = Path(work) / "input.wav"
         audio_in.to_wav(src, wav)
         stage("separate")
-        song_dir = separate(str(wav), work)
+        song_dir = separate(str(wav), work, on_pass=on_pass)
         stems = []
         for stem_id in STEM_IDS:
             stage(f"notes:{stem_id}")
@@ -79,20 +97,33 @@ def build_stems(src: Path, on_stage=None) -> list[dict]:
         shutil.rmtree(work, ignore_errors=True)
 
 
-def separate(audio_path: str, out_dir: str) -> Path:
-    proc = subprocess.run(
-        [DEMUCS_BIN, "-n", "htdemucs_6s", "-o", out_dir, audio_path],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if proc.returncode != 0:
-        log.error("demucs failed: %s", proc.stderr[-2000:])
-        raise RuntimeError("demucs failed")
-    stems = list(Path(out_dir).glob("htdemucs_6s/*"))
-    if len(stems) != 1:
-        raise RuntimeError("demucs did not write one song folder")
-    return stems[0]
+def separate(audio_path: str, out_dir: str, on_pass=None) -> Path:
+    """Ten shifts of htdemucs_6s. on_pass is omitted on the one-shot request."""
+    from demucs.api import save_audio
+
+    separator = get_separator()
+    watch = PassWatch(on_pass)
+    separator.update_parameter(callback=watch.observe, shifts=PASSES_TOTAL, progress=False)
+    try:
+        _origin, sources = separator.separate_audio_file(audio_path)
+    except Exception as exc:
+        log.exception("demucs failed")
+        raise RuntimeError("demucs failed") from exc
+    finally:
+        separator.update_parameter(callback=None)
+    watch.complete()
+    song_dir = Path(out_dir) / "stems"
+    song_dir.mkdir(parents=True, exist_ok=True)
+    for stem_id in STEM_IDS:
+        source = sources.get(stem_id)
+        if source is None:
+            raise RuntimeError(f"missing stem {stem_id}")
+        save_audio(
+            source,
+            str(song_dir / f"{stem_id}.wav"),
+            samplerate=separator.samplerate,
+        )
+    return song_dir
 
 
 @app.get("/health")
@@ -100,10 +131,14 @@ def health():
     return {"ok": True}
 
 
-def run_job(src: Path, on_stage) -> list[dict]:
+def run_job(src: Path, job_id: str) -> list[dict]:
     """Queue entry. A missing audio track is its own error, not a generic failure."""
     try:
-        return build_stems(src, on_stage)
+        return build_stems(
+            src,
+            on_stage=lambda stage: jobs.mark_stage(job_id, stage),
+            on_pass=lambda done: jobs.mark_passes(job_id, done),
+        )
     except audio_in.NoAudio as exc:
         raise jobs.JobFailed("This file has no audio.", "no_audio") from exc
     except audio_in.Unreadable as exc:
@@ -164,7 +199,7 @@ async def create_job(file: UploadFile = File(...)):
         job_id = await run_in_threadpool(jobs.create, suffix, data)
     except jobs.QueueFull:
         return _reject(429, "queue_full", "The queue is full. Try again in a few minutes.")
-    return {"id": job_id}
+    return {"id": job_id, "passes_total": jobs.PASSES_TOTAL, "passes_done": 0}
 
 
 @app.get("/v1/jobs/{job_id}")

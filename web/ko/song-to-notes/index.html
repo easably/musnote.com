@@ -22,7 +22,7 @@
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/css/design-tokens.css?v=20261121w">
-<link rel="stylesheet" href="/assets/css/chords.css?v=20261206a">
+<link rel="stylesheet" href="/assets/css/chords.css?v=20261208a">
 <script src="/assets/js/locale-by-country.js?v=20261128a"></script>
 </head>
 <body data-page="song">
@@ -40,11 +40,18 @@
     id="notes-panel"
     data-state="empty"
     data-msg-busy="음표를 읽는 중…"
+    data-msg-passes="{done}/{total} 완료"
+    data-stem-vocals="보컬"
+    data-stem-piano="피아노"
+    data-stem-guitar="기타"
+    data-stem-bass="베이스"
+    data-stem-other="그 외"
+    data-stem-drums="드럼"
     data-msg-empty="먼저 오디오 파일을 선택하세요."
     data-msg-fail="이 오디오에서 음표를 읽지 못했습니다."
     data-msg-offline="음표 서비스를 지금 사용할 수 없습니다."
-    data-warn-mix="아직 목소리와 악기를 나누지 않습니다. 파트가 여러 개면 음표는 녹음 전체에서 나옵니다. 노래, 피아노, 기타, 잡음이 함께입니다."
-    data-warn-solo="여러 파트는 나누지 않습니다. 피아노 독주나 하나의 선율은 있는 그대로 읽습니다."
+    data-warn-mix="파트마다 음표가 있습니다. 아래에서 고르세요."
+    data-warn-solo="파트마다 음표가 있습니다. 아래에서 고르세요."
     data-msg-big="파일이 100 MB보다 큽니다."
     data-msg-play="재생"
     data-msg-pause="일시정지"
@@ -116,7 +123,7 @@
 <script src="/assets/js/chords-shared.js?v=20261120e"></script>
 <script src="/assets/js/notes-export.js?v=20261120e"></script>
 <script src="/assets/js/falling-notes.js?v=20261120g"></script>
-<script src="/assets/js/page-audio-to-piano-notes.js?v=20261206a"></script>
+<script src="/assets/js/page-audio-to-piano-notes.js?v=20261208a"></script>
 <p class="site-legal wrap"><a href="/privacy/">Privacy policy</a></p>
 </body>
 </html>

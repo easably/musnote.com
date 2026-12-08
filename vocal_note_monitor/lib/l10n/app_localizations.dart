@@ -684,6 +684,12 @@ abstract class AppLocalizations {
   /// **'Reading notes…'**
   String get reading;
 
+  /// No description provided for @passesDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done'**
+  String passesDone(int done, int total);
+
   /// No description provided for @playTrainer.
   ///
   /// In en, this message translates to:
@@ -887,6 +893,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The server did not return six tracks.'**
   String get errStems;
+
+  /// No description provided for @errQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'The queue is full. Try again in a few minutes.'**
+  String get errQueue;
 
   /// No description provided for @turnPhone.
   ///

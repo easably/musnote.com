@@ -22,7 +22,7 @@
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/css/design-tokens.css?v=20261121w">
-<link rel="stylesheet" href="/assets/css/chords.css?v=20261206a">
+<link rel="stylesheet" href="/assets/css/chords.css?v=20261208a">
 <script src="/assets/js/locale-by-country.js?v=20261128a"></script>
 </head>
 <body data-page="home">
@@ -40,11 +40,18 @@
     id="notes-panel"
     data-state="empty"
     data-msg-busy="Đang đọc nốt…"
+    data-msg-passes="{done}/{total} xong"
+    data-stem-vocals="Giọng"
+    data-stem-piano="Piano"
+    data-stem-guitar="Guitar"
+    data-stem-bass="Bass"
+    data-stem-other="Khác"
+    data-stem-drums="Trống"
     data-msg-empty="Hãy chọn tệp âm thanh trước."
     data-msg-fail="Không đọc được nốt từ tệp này."
     data-msg-offline="Dịch vụ nốt hiện không khả dụng."
-    data-warn-mix="Chúng tôi chưa tách giọng và nhạc cụ. Nếu tệp có nhiều bè, nốt lấy từ cả bản thu: tiếng hát, piano, guitar và tiếng ồn."
-    data-warn-solo="Chúng tôi không tách nhiều bè. Solo piano hoặc một giai điệu được đọc như vốn có."
+    data-warn-mix="Mỗi bè có nốt riêng. Chọn một bè bên dưới."
+    data-warn-solo="Mỗi bè có nốt riêng. Chọn một bè bên dưới."
     data-msg-big="Tệp lớn hơn 100 MB."
     data-msg-play="Phát"
     data-msg-pause="Tạm dừng"
@@ -141,7 +148,7 @@
 <script src="/assets/js/chords-shared.js?v=20261120e"></script>
 <script src="/assets/js/notes-export.js?v=20261120e"></script>
 <script src="/assets/js/falling-notes.js?v=20261120g"></script>
-<script src="/assets/js/page-audio-to-piano-notes.js?v=20261206a"></script>
+<script src="/assets/js/page-audio-to-piano-notes.js?v=20261208a"></script>
 <p class="site-legal wrap"><a href="/privacy/">Privacy policy</a></p>
 </body>
 </html>

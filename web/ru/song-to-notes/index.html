@@ -22,7 +22,7 @@
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/css/design-tokens.css?v=20261121w">
-<link rel="stylesheet" href="/assets/css/chords.css?v=20261206a">
+<link rel="stylesheet" href="/assets/css/chords.css?v=20261208a">
 <script src="/assets/js/locale-by-country.js?v=20261128a"></script>
 </head>
 <body data-page="song">
@@ -40,11 +40,18 @@
     id="notes-panel"
     data-state="empty"
     data-msg-busy="Читаем ноты…"
+    data-msg-passes="{done} из {total} готово"
+    data-stem-vocals="Голос"
+    data-stem-piano="Пианино"
+    data-stem-guitar="Гитара"
+    data-stem-bass="Бас"
+    data-stem-other="Другое"
+    data-stem-drums="Ударные"
     data-msg-empty="Сначала выберите аудиофайл."
     data-msg-fail="Не удалось прочитать ноты из этого файла."
     data-msg-offline="Сервис нот сейчас недоступен."
-    data-warn-mix="Мы пока не отделяем голос и инструменты. Если в файле несколько партий, ноты будут из всей записи сразу: и пение, и пианино, и гитара, и шум."
-    data-warn-solo="Несколько партий мы не разделяем. Соло пианино или одна мелодия считаются как есть."
+    data-warn-mix="У каждой партии свои ноты. Выберите партию ниже."
+    data-warn-solo="У каждой партии свои ноты. Выберите партию ниже."
     data-msg-big="Файл больше 100 МБ."
     data-msg-play="Сыграть"
     data-msg-pause="Пауза"
@@ -119,7 +126,7 @@
 <script src="/assets/js/chords-shared.js?v=20261120e"></script>
 <script src="/assets/js/notes-export.js?v=20261120e"></script>
 <script src="/assets/js/falling-notes.js?v=20261120g"></script>
-<script src="/assets/js/page-audio-to-piano-notes.js?v=20261206a"></script>
+<script src="/assets/js/page-audio-to-piano-notes.js?v=20261208a"></script>
 <p class="site-legal wrap"><a href="/privacy/">Privacy policy</a></p>
 </body>
 </html>

@@ -55,9 +55,20 @@ String? knownError(AppLocalizations l, String code) {
       return l.errBad;
     case 'stems':
       return l.errStems;
+    case 'queueFull':
+      return l.errQueue;
     default:
       return null;
   }
 }
 
 String shownError(AppLocalizations l, String code) => knownError(l, code) ?? code;
+
+/// While a pass is still running, say how many of the ten are finished.
+/// After the last one, the screen goes back to reading the notes.
+String readingLabel(AppLocalizations l, int? done, int? total) {
+  if (done != null && total != null && total > 0 && done < total) {
+    return l.passesDone(done, total);
+  }
+  return l.reading;
+}

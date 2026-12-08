@@ -22,7 +22,7 @@
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/css/design-tokens.css?v=20261121w">
-<link rel="stylesheet" href="/assets/css/chords.css?v=20261206a">
+<link rel="stylesheet" href="/assets/css/chords.css?v=20261208a">
 <script src="/assets/js/locale-by-country.js?v=20261128a"></script>
 </head>
 <body data-page="song">
@@ -40,11 +40,18 @@
     id="notes-panel"
     data-state="empty"
     data-msg-busy="音符を読み取り中…"
+    data-msg-passes="{done}/{total} 完了"
+    data-stem-vocals="ボーカル"
+    data-stem-piano="ピアノ"
+    data-stem-guitar="ギター"
+    data-stem-bass="ベース"
+    data-stem-other="その他"
+    data-stem-drums="ドラム"
     data-msg-empty="先に音声ファイルを選んでください。"
     data-msg-fail="この音声から音符を読めませんでした。"
     data-msg-offline="採譜サービスは現在利用できません。"
-    data-warn-mix="まだ声と楽器を分けていません。いくつかのパートがあると、音符は録音全体からです。歌、ピアノ、ギター、雑音も入ります。"
-    data-warn-solo="複数のパートは分けません。ピアノソロや一つの旋律はそのまま読みます。"
+    data-warn-mix="パートごとに音符があります。下から選んでください。"
+    data-warn-solo="パートごとに音符があります。下から選んでください。"
     data-msg-big="ファイルが 100 MB を超えています。"
     data-msg-play="再生"
     data-msg-pause="一時停止"
@@ -116,7 +123,7 @@
 <script src="/assets/js/chords-shared.js?v=20261120e"></script>
 <script src="/assets/js/notes-export.js?v=20261120e"></script>
 <script src="/assets/js/falling-notes.js?v=20261120g"></script>
-<script src="/assets/js/page-audio-to-piano-notes.js?v=20261206a"></script>
+<script src="/assets/js/page-audio-to-piano-notes.js?v=20261208a"></script>
 <p class="site-legal wrap"><a href="/privacy/">Privacy policy</a></p>
 </body>
 </html>

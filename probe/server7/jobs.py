@@ -14,6 +14,7 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from passes import PASSES_TOTAL
 from stems import STEM_IDS
 
 log = logging.getLogger(__name__)
@@ -102,6 +103,8 @@ def create(suffix: str, data: bytes) -> str:
         "audio": str(audio),
         "stages": stages,
         "stems": None,
+        "passes_total": PASSES_TOTAL,
+        "passes_done": 0,
     }
     audio.write_bytes(data)
     with _file_lock:
@@ -131,6 +134,23 @@ def mark_stage(job_id: str, stage_id: str) -> None:
                 stage["started"] = stamp
         job["state"] = "running"
         job["stage"] = stage_id
+        _write(job)
+
+
+def mark_passes(job_id: str, done: int) -> None:
+    """Write the count only after another full pass has finished."""
+    if isinstance(done, bool) or not isinstance(done, int) or done < 0:
+        return
+    with _file_lock:
+        job = _read(job_id)
+        if job is None or job["state"] in ("done", "error"):
+            return
+        total = int(job.get("passes_total") or PASSES_TOTAL)
+        done = min(done, total)
+        current = int(job.get("passes_done") or 0)
+        if done <= current:
+            return
+        job["passes_done"] = done
         _write(job)
 
 
@@ -196,6 +216,8 @@ def public_view(job_id: str) -> dict | None:
             "error_code": job.get("error_code"),
             "stages": job["stages"],
             "stems": job["stems"],
+            "passes_total": int(job.get("passes_total") or PASSES_TOTAL),
+            "passes_done": int(job.get("passes_done") or 0),
         }
 
 
@@ -296,7 +318,7 @@ def worker(run_file) -> None:
             continue
         try:
             with gpu_lock:
-                stems = run_file(Path(audio), lambda stage: mark_stage(job["id"], stage))
+                stems = run_file(Path(audio), job["id"])
             finish(job["id"], stems)
         except JobFailed as exc:
             fail(job["id"], str(exc), exc.code)

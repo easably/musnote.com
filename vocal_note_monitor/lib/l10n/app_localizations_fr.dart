@@ -325,6 +325,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get reading => 'Lecture des notes…';
 
   @override
+  String passesDone(int done, int total) {
+    return '$done sur $total terminés';
+  }
+
+  @override
   String get playTrainer => 'Jouer dans l’exercice';
 
   @override
@@ -447,6 +452,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get errStems => 'Le serveur n’a pas renvoyé six pistes.';
+
+  @override
+  String get errQueue => 'La file est pleine. Réessayez dans quelques minutes.';
 
   @override
   String get turnPhone => 'Tournez le téléphone';

@@ -131,6 +131,13 @@
   "stemsHeading": "Tracks",
   "comingSoon": "Coming soon: sheet music (PDF) and MusicXML",
   "reading": "Reading notes…",
+  "passesDone": "{done} of {total} done",
+  "@passesDone": {
+    "placeholders": {
+      "done": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
   "playTrainer": "Play in the trainer",
   "trainerSub": "{stem} · falling notes · turn the phone",
   "@trainerSub": {
@@ -208,6 +215,7 @@
   "errRead": "Could not read the notes. Try again.",
   "errBad": "The server returned an unexpected reply.",
   "errStems": "The server did not return six tracks.",
+  "errQueue": "The queue is full. Try again in a few minutes.",
   "turnPhone": "Turn the phone",
   "turn": "Turn",
   "tapHint": "Tap — pause, speed, exit",

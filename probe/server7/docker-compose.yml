@@ -8,6 +8,7 @@ services:
     gpus: all
     ports:
       - "127.0.0.1:8096:8096"
+      - "192.168.1.130:8096:8096"
     environment:
       DEMUCS_BIN: demucs
       TORCH_HOME: /var/cache/torch

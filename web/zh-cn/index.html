@@ -22,7 +22,7 @@
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/css/design-tokens.css?v=20261121w">
-<link rel="stylesheet" href="/assets/css/chords.css?v=20261206a">
+<link rel="stylesheet" href="/assets/css/chords.css?v=20261208a">
 <script src="/assets/js/locale-by-country.js?v=20261128a"></script>
 </head>
 <body data-page="home">
@@ -40,11 +40,18 @@
     id="notes-panel"
     data-state="empty"
     data-msg-busy="正在读取音符…"
+    data-msg-passes="{done}/{total} 完成"
+    data-stem-vocals="人声"
+    data-stem-piano="钢琴"
+    data-stem-guitar="吉他"
+    data-stem-bass="贝斯"
+    data-stem-other="其他"
+    data-stem-drums="鼓"
     data-msg-empty="请先选择音频文件。"
     data-msg-fail="无法从此音频读取音符。"
     data-msg-offline="扒谱服务暂时不可用。"
-    data-warn-mix="我们还不能把人声和乐器分开。文件里有好几条时，音符来自整段录音：演唱、钢琴、吉他和噪声都在里面。"
-    data-warn-solo="我们不分多条音轨。钢琴独奏或一条旋律按原样读取。"
+    data-warn-mix="每个声部有自己的音符。请在下面选择。"
+    data-warn-solo="每个声部有自己的音符。请在下面选择。"
     data-msg-big="文件大于 100 MB。"
     data-msg-play="播放"
     data-msg-pause="暂停"
@@ -141,7 +148,7 @@
 <script src="/assets/js/chords-shared.js?v=20261120e"></script>
 <script src="/assets/js/notes-export.js?v=20261120e"></script>
 <script src="/assets/js/falling-notes.js?v=20261120g"></script>
-<script src="/assets/js/page-audio-to-piano-notes.js?v=20261206a"></script>
+<script src="/assets/js/page-audio-to-piano-notes.js?v=20261208a"></script>
 <p class="site-legal wrap"><a href="/privacy/">Privacy policy</a></p>
 </body>
 </html>
