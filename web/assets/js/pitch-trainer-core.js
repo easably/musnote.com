@@ -23,6 +23,18 @@
     return out;
   }
 
+  function wholeSpan(notes) {
+    const list = notes || [];
+    if (!list.length) return [0, 0];
+    let start = list[0].start;
+    let end = list[0].end;
+    list.forEach((n) => {
+      if (n.start < start) start = n.start;
+      if (n.end > end) end = n.end;
+    });
+    return [start, end];
+  }
+
   function noteAt(notes, t) {
     let lo = 0;
     let hi = notes.length;
@@ -125,6 +137,7 @@
     MATCH_WINDOW,
     CONF_FLOOR,
     phrasesFromNotes,
+    wholeSpan,
     noteAt,
     targetAt,
     nearestFrame,

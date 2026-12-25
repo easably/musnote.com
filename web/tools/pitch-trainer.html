@@ -72,12 +72,18 @@
             <div class="container">
                 <div class="tool-panel" id="trainer-panel">
                     <h2>1. Hit the notes</h2>
-                    <p class="hint">Listen plays the target tones. Sing starts the mic and scores the phrase. Strict is ±50 cents; Easy is ±100 cents. To see only your own note, open the <a href="/tools/pitch-detector">pitch detector</a>.</p>
+                    <p class="hint">Listen plays the target tones. Sing starts the mic and scores the phrase, or the whole song. Strict is ±50 cents; Easy is ±100 cents. To see only your own note, open the <a href="/tools/pitch-detector">pitch detector</a>.</p>
                     <div class="trainer-toolbar">
-                        <p class="trainer-phrase" id="phrase-label">Phrase 1 of 1</p>
-                        <div class="trainer-tol" role="radiogroup" aria-label="Accuracy">
-                            <label><input type="radio" name="tol" value="50" checked> Strict ±50¢</label>
-                            <label><input type="radio" name="tol" value="100"> Easy ±100¢</label>
+                        <p class="trainer-phrase" id="session-label">Phrase 1 of 1</p>
+                        <div class="trainer-modes">
+                            <div class="trainer-choice" role="radiogroup" aria-label="Practice length">
+                                <label><input type="radio" name="length" value="phrase" checked> By phrase</label>
+                                <label><input type="radio" name="length" value="whole"> Whole song</label>
+                            </div>
+                            <div class="trainer-choice" role="radiogroup" aria-label="Accuracy">
+                                <label><input type="radio" name="tol" value="50" checked> Strict ±50¢</label>
+                                <label><input type="radio" name="tol" value="100"> Easy ±100¢</label>
+                            </div>
                         </div>
                     </div>
                     <div class="musnote-pitch-graph">
@@ -123,7 +129,7 @@
                     </details>
                     <details>
                         <summary>How a hit is counted</summary>
-                        <p>Each bar is a target note. The bar height is the hit window, not loudness. After you sing, green means you stayed on the note, yellow means close, red means off, grey means you did not sing that note.</p>
+                        <p>Each bar is a target note. The bar height is the hit window, not loudness. After you sing, green means you stayed on the note, yellow means close, red means off, grey means you did not sing that note. By phrase scores one stretch at a time. Whole song scores the melody from the first note to the last.</p>
                     </details>
                     <details>
                         <summary>MIDI or audio</summary>
@@ -146,8 +152,8 @@
     <script src="/assets/js/midi-read.js?v=20261225a"></script>
     <script src="/assets/js/live-pitch-helpers.js?v=20261225d"></script>
     <script src="/assets/js/pitch-graph.js?v=20261225g"></script>
-    <script src="/assets/js/pitch-trainer-core.js?v=20261225a"></script>
-    <script src="/assets/js/page-pitch-trainer.js?v=20261225c"></script>
+    <script src="/assets/js/pitch-trainer-core.js?v=20261225c"></script>
+    <script src="/assets/js/page-pitch-trainer.js?v=20261225e"></script>
 <p class="site-legal wrap"><a href="/privacy/">Privacy policy</a></p>
 </body>
 </html>

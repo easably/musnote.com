@@ -194,6 +194,10 @@
   align-items: center;
 }
 
+.btn-tool-secondary[hidden] {
+  display: none;
+}
+
 .tool-status {
   margin-top: 1rem;
   padding: 0.75rem 1rem;
@@ -381,7 +385,14 @@
   color: var(--mn-ink);
 }
 
-.trainer-tol {
+.trainer-modes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.trainer-choice {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem 1rem;
@@ -389,7 +400,7 @@
   font-size: var(--mn-fs-sm);
 }
 
-.trainer-tol label {
+.trainer-choice label {
   display: flex;
   align-items: center;
   gap: 0.35rem;

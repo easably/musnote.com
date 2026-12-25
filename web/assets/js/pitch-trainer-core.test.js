@@ -11,6 +11,9 @@ const phrases = Trainer.phrasesFromNotes(notes);
 assert.strictEqual(phrases.length, 2);
 assert.deepStrictEqual(phrases[0], [0, 2]);
 assert.deepStrictEqual(phrases[1], [4, 5]);
+assert.deepStrictEqual(Trainer.wholeSpan(notes), [0, 5]);
+assert.deepStrictEqual(Trainer.wholeSpan([]), [0, 0]);
+assert.deepStrictEqual(Trainer.wholeSpan([{ midi: 64, start: 4, end: 5 }, { midi: 60, start: 0.5, end: 1 }]), [0.5, 5]);
 
 assert.strictEqual(Trainer.targetAt(notes, 0.02), null);
 assert.strictEqual(Trainer.targetAt(notes, 0.5).midi, 60);

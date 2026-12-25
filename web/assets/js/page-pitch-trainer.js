@@ -11,7 +11,7 @@
   const hitStateEl = document.getElementById('hit-state');
   const hitScoreEl = document.getElementById('hit-score');
   const fileNameEl = document.getElementById('pitch-file-name');
-  const phraseEl = document.getElementById('phrase-label');
+  const sessionEl = document.getElementById('session-label');
   const resultEl = document.getElementById('trainer-result');
   const btnListen = document.getElementById('btn-listen');
   const btnSing = document.getElementById('btn-sing');
@@ -21,7 +21,8 @@
   const btnPick = document.getElementById('btn-pick');
   const btnPractice = document.getElementById('btn-practice');
   const tolInputs = document.querySelectorAll('input[name="tol"]');
-  if (!canvas || !drop || !input || !window.MusnotePitchGraph || !window.MusnotePitchTrainer) return;
+  const lengthInputs = document.querySelectorAll('input[name="length"]');
+  if (!canvas || !drop || !input || !sessionEl || !window.MusnotePitchGraph || !window.MusnotePitchTrainer) return;
 
   const host = location.hostname;
   const local = host === 'localhost' || host === '127.0.0.1';
@@ -45,6 +46,7 @@
   let notes = [];
   let phrases = [];
   let phrase = 0;
+  let wholeSong = false;
   let fileBase = 'practice';
   let monitor = null;
   let sungMidi = null;
@@ -75,12 +77,17 @@
     return MusnotePitch.midiToNoteName(midi).label;
   }
 
-  function phraseSpan() {
+  function sessionSpan() {
+    if (wholeSong) return Core.wholeSpan(notes);
     return phrases[phrase] || [0, 0];
   }
 
+  function sessionNoun() {
+    return wholeSong ? 'song' : 'phrase';
+  }
+
   function now() {
-    if (!mode) return phraseSpan()[0];
+    if (!mode) return sessionSpan()[0];
     return originPos + (performance.now() - originWall) / 1000;
   }
 
@@ -89,9 +96,13 @@
     btnListen.disabled = busy || !notes.length;
     btnSing.disabled = busy || !notes.length;
     btnStop.disabled = !busy;
-    btnPrev.disabled = busy || phrase <= 0;
-    btnNext.disabled = busy || phrase >= phrases.length - 1;
-    phraseEl.textContent = phrases.length ? ('Phrase ' + (phrase + 1) + ' of ' + phrases.length) : 'No melody';
+    btnPrev.hidden = wholeSong;
+    btnNext.hidden = wholeSong;
+    btnPrev.disabled = busy || wholeSong || phrase <= 0;
+    btnNext.disabled = busy || wholeSong || phrase >= phrases.length - 1;
+    if (!notes.length) sessionEl.textContent = 'No melody';
+    else if (wholeSong) sessionEl.textContent = 'Whole song';
+    else sessionEl.textContent = 'Phrase ' + (phrase + 1) + ' of ' + phrases.length;
   }
 
   function loadNotes(list, name) {
@@ -130,7 +141,7 @@
     oscillators = [];
   }
 
-  function schedulePhrase(t0, tEnd) {
+  function scheduleNotes(t0, tEnd) {
     stopOscillators();
     const ctx = ensureAudio();
     notes.forEach((n) => {
@@ -179,7 +190,7 @@
   async function startSession(nextMode) {
     if (!notes.length) return;
     stopSession(true);
-    const [a, b] = phraseSpan();
+    const [a, b] = sessionSpan();
     const t0 = Math.max(0, a - 1.2);
     mode = nextMode;
     originPos = t0;
@@ -197,7 +208,7 @@
       setStatus('error', err.message || 'Microphone permission denied.');
       return;
     }
-    schedulePhrase(t0, b + 0.4);
+    scheduleNotes(t0, b + 0.4);
     setButtons();
     setStatus('info', nextMode === 'listen' ? 'Listening to the melody…' : 'Sing the notes. Headphones help.');
   }
@@ -206,15 +217,15 @@
     lastResult = result;
     resultEl.hidden = false;
     if (!result.enough) {
-      resultEl.innerHTML = '<p class="trainer-score-lead">Not enough singing in this phrase. Sing more of the notes, then try again.</p>';
+      resultEl.innerHTML = '<p class="trainer-score-lead">Not enough singing in this ' + sessionNoun() + '. Sing more of the notes, then try again.</p>';
       return;
     }
     const pct = Math.round(result.hitFraction * 100);
-    resultEl.innerHTML = '<p class="trainer-score-lead"><strong>' + pct + '%</strong> of the phrase stayed within ±' + tolCents + ' cents of the note.</p>';
+    resultEl.innerHTML = '<p class="trainer-score-lead"><strong>' + pct + '%</strong> of the ' + sessionNoun() + ' stayed within ±' + tolCents + ' cents of the note.</p>';
   }
 
   function finishSing() {
-    const [a, b] = phraseSpan();
+    const [a, b] = sessionSpan();
     const result = Core.evaluate(notes, voiceFrames, { start: a, end: b, tolCents });
     const states = {};
     result.notes.forEach((row) => {
@@ -226,9 +237,9 @@
     showResult(result);
     hitScoreEl.textContent = result.enough ? Math.round(result.hitFraction * 100) + '%' : '—';
     if (result.enough) {
-      setStatus('ok', 'Phrase scored. Listen again or Sing once more.');
+      setStatus('ok', (wholeSong ? 'Song' : 'Phrase') + ' scored. Listen again or Sing once more.');
     } else {
-      setStatus('info', 'Not enough singing in this phrase. Sing more of the notes, then try again.');
+      setStatus('info', 'Not enough singing in this ' + sessionNoun() + '. Sing more of the notes, then try again.');
     }
   }
 
@@ -239,7 +250,7 @@
     if (was === 'sing') stopMic();
     setButtons();
     if (!silent && was === 'sing') finishSing();
-    if (!silent && was === 'listen') setStatus('ok', 'Now Sing the same phrase.');
+    if (!silent && was === 'listen') setStatus('ok', 'Now Sing the same ' + sessionNoun() + '.');
   }
 
   function renderHud() {
@@ -261,7 +272,7 @@
 
   function tick() {
     const t = now();
-    const [, b] = phraseSpan();
+    const [, b] = sessionSpan();
     if (mode && t >= b + 0.4) stopSession(false);
     graph.sync({
       notes,
@@ -361,6 +372,18 @@
     }
   });
   btnPractice.addEventListener('click', () => loadNotes(Core.PRACTICE, 'practice scale'));
+  lengthInputs.forEach((el) => {
+    el.addEventListener('change', () => {
+      if (!el.checked) return;
+      stopSession(true);
+      wholeSong = el.value === 'whole';
+      noteStates = {};
+      lastResult = null;
+      resultEl.hidden = true;
+      setButtons();
+      setStatus('ok', wholeSong ? 'Whole song — Listen, then Sing.' : 'By phrase — Listen, then Sing.');
+    });
+  });
   tolInputs.forEach((el) => {
     el.addEventListener('change', () => {
       if (!el.checked) return;
