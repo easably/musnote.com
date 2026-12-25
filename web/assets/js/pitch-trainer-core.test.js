@@ -33,21 +33,24 @@ assert.strictEqual(silent.notes[0].state, 'none');
 assert.strictEqual(silent.enough, false);
 
 assert.ok(Trainer.PRACTICE.length >= 8);
-assert.ok(Array.isArray(Trainer.DEMOS) && Trainer.DEMOS.length >= 7);
+assert.ok(Array.isArray(Trainer.DEMOS) && Trainer.DEMOS.length >= 12);
 assert.strictEqual(Trainer.DEMOS[0].notes, Trainer.PRACTICE);
 assert.strictEqual(Trainer.demoById('missing').id, 'major');
 
 const demoIds = new Set();
+const demoGroups = new Set();
 Trainer.DEMOS.forEach((demo) => {
-  assert.ok(demo.id && demo.name);
+  assert.ok(demo.id && demo.name && demo.group);
   assert.ok(!demoIds.has(demo.id));
   demoIds.add(demo.id);
+  demoGroups.add(demo.group);
   assert.ok(demo.notes.length >= 8);
   demo.notes.forEach((n, i) => {
     assert.ok(n.end > n.start);
     if (i) assert.ok(n.start >= demo.notes[i - 1].start);
   });
 });
+assert.ok(demoGroups.size >= 4);
 
 const twoPhrase = Trainer.demoById('two-phrase');
 assert.ok(Trainer.phrasesFromNotes(twoPhrase.notes).length >= 2);

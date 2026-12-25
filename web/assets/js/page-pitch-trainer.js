@@ -20,13 +20,15 @@
   const tabFile = document.getElementById('tab-file');
   const demoPane = document.getElementById('demo-pane');
   const filePane = document.getElementById('file-pane');
-  const demoList = document.getElementById('demo-list');
+  const demoGroupsEl = document.getElementById('demo-groups');
+  const savedFileNameEl = document.getElementById('saved-file-name');
+  const savedFileMetaEl = document.getElementById('saved-file-meta');
   const busyOverlayEl = document.getElementById('melody-busy');
   const busyTextEl = document.getElementById('melody-busy-text');
   const trainerStage = document.getElementById('trainer-stage');
   const accuracyInputs = document.querySelectorAll('input[name="accuracy"]');
   const lengthInputs = document.querySelectorAll('input[name="length"]');
-  if (!canvas || !drop || !input || !sessionEl || !resultEl || !melodyNowEl || !demoList || !window.MusnotePitchGraph || !window.MusnotePitchTrainer) return;
+  if (!canvas || !drop || !input || !sessionEl || !resultEl || !melodyNowEl || !savedFileEl || !demoGroupsEl || !savedFileNameEl || !savedFileMetaEl || !window.MusnotePitchGraph || !window.MusnotePitchTrainer) return;
 
   const host = location.hostname;
   const local = host === 'localhost' || host === '127.0.0.1';
@@ -102,9 +104,29 @@
     }));
   }
 
-  function loadedMelodyLabel() {
-    if (!notes.length) return 'No melody';
-    return melodyName + ' · ' + notes.length + ' notes';
+  function paintMelodyNow() {
+    melodyNowEl.replaceChildren();
+    if (loadingMelody) {
+      melodyNowEl.textContent = 'Reading notes…';
+      return;
+    }
+    if (!notes.length) {
+      melodyNowEl.textContent = 'No melody';
+      return;
+    }
+    const nameEl = document.createElement('strong');
+    nameEl.className = 'melody-now-name';
+    nameEl.textContent = melodyName;
+    const metaEl = document.createElement('span');
+    metaEl.className = 'melody-now-meta';
+    metaEl.textContent = ' · ' + notes.length + ' notes';
+    melodyNowEl.append(nameEl, metaEl);
+  }
+
+  function showMelodyPane(pane, on) {
+    pane.classList.toggle('is-inactive', !on);
+    pane.setAttribute('aria-hidden', on ? 'false' : 'true');
+    pane.inert = !on;
   }
 
   function readStore() {
@@ -142,22 +164,24 @@
     const onFile = openTab === 'file';
     tabDemo.setAttribute('aria-selected', onFile ? 'false' : 'true');
     tabFile.setAttribute('aria-selected', onFile ? 'true' : 'false');
-    demoPane.hidden = onFile;
-    filePane.hidden = !onFile;
+    showMelodyPane(demoPane, !onFile);
+    showMelodyPane(filePane, onFile);
     tabDemo.disabled = loadingMelody;
     tabFile.disabled = loadingMelody;
-    demoList.querySelectorAll('button').forEach((btn) => {
+    demoGroupsEl.querySelectorAll('button').forEach((btn) => {
       btn.classList.toggle('is-on', loadedFrom === 'demo' && btn.dataset.id === demoId);
       btn.disabled = loadingMelody;
     });
     if (savedFile) {
       savedFileEl.hidden = false;
-      savedFileEl.textContent = 'Saved in this browser: ' + savedFile.name + ' · ' + savedFile.notes.length + ' notes';
+      savedFileNameEl.textContent = savedFile.name;
+      savedFileMetaEl.textContent = savedFile.notes.length + ' notes';
     } else {
       savedFileEl.hidden = true;
-      savedFileEl.textContent = '';
+      savedFileNameEl.textContent = '';
+      savedFileMetaEl.textContent = '';
     }
-    melodyNowEl.textContent = loadingMelody ? 'Reading notes…' : loadedMelodyLabel();
+    paintMelodyNow();
     btnPick.disabled = loadingMelody;
     drop.classList.toggle('is-busy', loadingMelody);
     drop.setAttribute('aria-busy', loadingMelody ? 'true' : 'false');
@@ -223,7 +247,7 @@
     setButtons();
   }
 
-  function chooseDemo(id, fromUser) {
+  function chooseDemo(id, scrollAfter) {
     if (loadingMelody) return;
     const demo = Core.demoById(id);
     openTab = 'demo';
@@ -231,17 +255,17 @@
     demoId = demo.id;
     loadNotes(demo.notes, demo.name);
     saveStore();
-    if (fromUser) scrollTrainerIfNeeded();
+    if (scrollAfter) scrollTrainerIfNeeded();
   }
 
-  function openSavedFileTab(fromUser) {
+  function openSavedFileTab(scrollAfter) {
     if (loadingMelody) return;
     openTab = 'file';
     if (savedFile && savedFile.notes.length) {
       loadedFrom = 'file';
       loadNotes(savedFile.notes, savedFile.name);
       saveStore();
-      if (fromUser) scrollTrainerIfNeeded();
+      if (scrollAfter) scrollTrainerIfNeeded();
       return;
     }
     setButtons();
@@ -447,15 +471,39 @@
     }
   }
 
-  Core.DEMOS.forEach((demo) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'melody-demo';
-    btn.dataset.id = demo.id;
-    btn.textContent = demo.name;
-    btn.addEventListener('click', () => chooseDemo(demo.id, true));
-    demoList.appendChild(btn);
-  });
+  function fillDemoGroups() {
+    const demoGroups = [];
+    Core.DEMOS.forEach((demo) => {
+      let group = demoGroups.find((row) => row.name === demo.group);
+      if (!group) {
+        group = { name: demo.group, demos: [] };
+        demoGroups.push(group);
+      }
+      group.demos.push(demo);
+    });
+    demoGroups.forEach((group) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'melody-demo-group';
+      const label = document.createElement('p');
+      label.className = 'melody-demo-group-label';
+      label.textContent = group.name;
+      const row = document.createElement('div');
+      row.className = 'melody-demos';
+      group.demos.forEach((demo) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'melody-demo';
+        btn.dataset.id = demo.id;
+        btn.textContent = demo.name;
+        btn.addEventListener('click', () => chooseDemo(demo.id, true));
+        row.appendChild(btn);
+      });
+      wrap.append(label, row);
+      demoGroupsEl.appendChild(wrap);
+    });
+  }
+
+  fillDemoGroups();
 
   btnPick.addEventListener('click', () => {
     if (!loadingMelody) input.click();
@@ -477,8 +525,8 @@
     takeFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]);
   });
 
-  tabDemo.addEventListener('click', () => chooseDemo(demoId, true));
-  tabFile.addEventListener('click', () => openSavedFileTab(true));
+  tabDemo.addEventListener('click', () => chooseDemo(demoId, false));
+  tabFile.addEventListener('click', () => openSavedFileTab(false));
   btnListen.addEventListener('click', () => startSession('listen'));
   btnSing.addEventListener('click', () => startSession('sing'));
   btnStop.addEventListener('click', () => stopSession(false));

@@ -6,7 +6,7 @@ New voice-tool page. Pitch detector stays “what note am I singing”. This pag
 
 1. Open `/tools/pitch-trainer`. One panel, no numbered sections.
 2. Top of the panel: **Melody**. Two sources: **Demo examples** and **Your file**. First visit with no saved song selects **Major scale**.
-3. Demo warmups: major scale, minor scale, five-note warmup, octave jumps, major arpeggio, two-octave climb, two-phrase tune.
+3. Demo warmups sit in groups: Scales, Patterns, Arpeggios, Jumps and range, Phrases. Switching **Demo examples** and **Your file** keeps the same pane height.
 4. **Your file**: drop MIDI or audio. MIDI is read in the browser. Audio goes to the MusNote note service; the drop zone shows a wait until notes come back. Listen / Sing stay off during that wait.
 5. The loaded name sits above the graph: `Major scale · 9 notes` or the file name and note count.
 6. A processed file stays in this browser (`localStorage` key `musnote.pitchTrainer.session`): file name, notes, last source, last demo. Switching to a warmup does not erase the file. **Your file** puts the song back without another upload. A new file replaces the record only after a successful read. Reload restores the last source. Raw audio is not stored.

@@ -153,13 +153,19 @@
   );
 
   const DEMOS = [
-    { id: 'major', name: 'Major scale', notes: PRACTICE },
-    { id: 'minor', name: 'Minor scale', notes: notesInOrder([60, 62, 63, 65, 67, 68, 70, 72, 70, 68, 67, 65, 63, 62, 60], 0.4, 0.7, 0.1) },
-    { id: 'five-note', name: 'Five-note warmup', notes: notesInOrder([60, 62, 64, 65, 67, 65, 64, 62, 60], 0.4, 0.7, 0.1) },
-    { id: 'octaves', name: 'Octave jumps', notes: notesInOrder([60, 72, 62, 74, 64, 76, 65, 77, 67, 79, 67, 60], 0.4, 0.62, 0.16) },
-    { id: 'arpeggio', name: 'Major arpeggio', notes: notesInOrder([60, 64, 67, 72, 76, 72, 67, 64, 60], 0.4, 0.7, 0.1) },
-    { id: 'climb', name: 'Two-octave climb', notes: notesInOrder(CLIMB_MIDIS, 0.4, 0.42, 0.08) },
-    { id: 'two-phrase', name: 'Two-phrase tune', notes: TWO_PHRASE_NOTES },
+    { id: 'major', group: 'Scales', name: 'Major scale', notes: PRACTICE },
+    { id: 'minor', group: 'Scales', name: 'Minor scale', notes: notesInOrder([60, 62, 63, 65, 67, 68, 70, 72, 70, 68, 67, 65, 63, 62, 60], 0.4, 0.7, 0.1) },
+    { id: 'chromatic', group: 'Scales', name: 'Chromatic scale', notes: notesInOrder([60, 61, 62, 63, 64, 65, 66, 67, 66, 65, 64, 63, 62, 61, 60], 0.4, 0.42, 0.08) },
+    { id: 'pentatonic', group: 'Scales', name: 'Major pentatonic', notes: notesInOrder([60, 62, 64, 67, 69, 67, 64, 62, 60], 0.4, 0.7, 0.1) },
+    { id: 'five-note', group: 'Patterns', name: 'Five-note warmup', notes: notesInOrder([60, 62, 64, 65, 67, 65, 64, 62, 60], 0.4, 0.7, 0.1) },
+    { id: 'thirds', group: 'Patterns', name: 'Thirds', notes: notesInOrder([60, 64, 62, 65, 64, 67, 65, 69, 67, 71, 69, 72, 67, 64, 60], 0.4, 0.55, 0.1) },
+    { id: 'neighbor', group: 'Patterns', name: 'Neighbor tones', notes: notesInOrder([60, 62, 60, 62, 64, 62, 64, 65, 64, 65, 67, 65, 64, 62, 60], 0.4, 0.38, 0.08) },
+    { id: 'arpeggio', group: 'Arpeggios', name: 'Major arpeggio', notes: notesInOrder([60, 64, 67, 72, 76, 72, 67, 64, 60], 0.4, 0.7, 0.1) },
+    { id: 'minor-arpeggio', group: 'Arpeggios', name: 'Minor arpeggio', notes: notesInOrder([60, 63, 67, 72, 75, 72, 67, 63, 60], 0.4, 0.7, 0.1) },
+    { id: 'octaves', group: 'Jumps and range', name: 'Octave jumps', notes: notesInOrder([60, 72, 62, 74, 64, 76, 65, 77, 67, 79, 67, 60], 0.4, 0.62, 0.16) },
+    { id: 'fifths', group: 'Jumps and range', name: 'Fifth jumps', notes: notesInOrder([60, 67, 62, 69, 64, 71, 65, 72, 67, 60], 0.4, 0.62, 0.16) },
+    { id: 'climb', group: 'Jumps and range', name: 'Two-octave climb', notes: notesInOrder(CLIMB_MIDIS, 0.4, 0.42, 0.08) },
+    { id: 'two-phrase', group: 'Phrases', name: 'Two-phrase tune', notes: TWO_PHRASE_NOTES },
   ];
 
   function demoById(id) {

@@ -491,10 +491,50 @@
   cursor: not-allowed;
 }
 
+.melody-panes {
+  display: grid;
+}
+
+.melody-pane {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.melody-pane.is-inactive {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.melody-demo-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.melody-demo-group-label {
+  margin: 0 0 0.4rem;
+  font-size: var(--mn-fs-sm);
+  font-weight: 600;
+  color: var(--mn-muted);
+}
+
 .melody-demos {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+.melody-file-pane {
+  display: flex;
+  flex-direction: column;
+}
+
+.melody-file-pane .pitch-drop {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 }
 
 .melody-demo {
@@ -515,9 +555,24 @@
 }
 
 .saved-file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.55rem;
   margin: 0 0 0.65rem;
-  font-weight: 600;
+  font-weight: 400;
+  color: var(--mn-muted);
+}
+
+.saved-file-name {
+  font-weight: 700;
+  font-size: 1.08rem;
   color: var(--mn-ink);
+}
+
+.saved-file-meta {
+  font-weight: 400;
+  color: var(--mn-muted);
 }
 
 .saved-file[hidden] {
@@ -570,9 +625,21 @@
 
 .melody-now {
   margin: 0;
-  font-weight: 700;
+  font-weight: 400;
   font-size: 1.15rem;
   color: var(--mn-ink);
+}
+
+.melody-now-name {
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: var(--mn-ink);
+}
+
+.melody-now-meta {
+  font-weight: 400;
+  font-size: 0.95rem;
+  color: var(--mn-muted);
 }
 
 .trainer-hint {

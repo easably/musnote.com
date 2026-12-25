@@ -26,7 +26,7 @@
     <link rel="stylesheet" href="/assets/css/main.css">
     <link rel="stylesheet" href="/assets/css/responsive.css">
     <link rel="stylesheet" href="/assets/css/chords.css">
-    <link rel="stylesheet" href="/assets/css/tools.css?v=20261225h">
+    <link rel="stylesheet" href="/assets/css/tools.css?v=20261225j">
     <link rel="stylesheet" href="/assets/css/pitch-graph.css?v=20261225e">
 
 </head>
@@ -79,21 +79,27 @@
                                 <button type="button" class="melody-tab" id="tab-file" role="tab" aria-selected="false" aria-controls="file-pane">Your file</button>
                             </div>
                         </div>
-                        <div id="demo-pane" role="tabpanel" aria-labelledby="tab-demo">
-                            <div class="melody-demos" id="demo-list"></div>
-                        </div>
-                        <div id="file-pane" role="tabpanel" aria-labelledby="tab-file" hidden>
-                            <p class="saved-file" id="saved-file" hidden></p>
-                            <p class="hint">Drop a <strong>.mid</strong> file, or <strong>mp3 / wav / m4a</strong>. Audio takes a moment while the notes are read.</p>
-                            <div class="pitch-drop" id="pitch-drop">
-                                <div class="notes-drop-title">Drop MIDI or audio here</div>
-                                <div class="notes-drop-or">or</div>
-                                <button type="button" class="btn-tool" id="btn-pick">Choose file</button>
-                                <input id="pitch-file" class="notes-file-input" type="file" accept=".mid,.midi,audio/midi,audio/*,.mp3,.wav,.m4a,.ogg,.flac,.webm,.aac" tabindex="-1">
-                                <div class="notes-drop-limits">MIDI, mp3, wav, m4a · up to 100 MB · free, no sign-up</div>
-                                <div class="pitch-drop-busy" id="melody-busy" hidden>
-                                    <div class="notes-busy-bar" aria-hidden="true"></div>
-                                    <p class="melody-busy-text" id="melody-busy-text">Reading notes…</p>
+                        <div class="melody-panes">
+                            <div id="demo-pane" class="melody-pane" role="tabpanel" aria-labelledby="tab-demo">
+                                <div class="melody-demo-groups" id="demo-groups"></div>
+                            </div>
+                            <div id="file-pane" class="melody-pane melody-file-pane is-inactive" role="tabpanel" aria-labelledby="tab-file" aria-hidden="true" inert>
+                                <p class="saved-file" id="saved-file" hidden>
+                                    <span class="saved-file-label">Saved in this browser</span>
+                                    <strong class="saved-file-name" id="saved-file-name"></strong>
+                                    <span class="saved-file-meta" id="saved-file-meta"></span>
+                                </p>
+                                <p class="hint">Drop a .mid file, or mp3 / wav / m4a. Audio takes a moment while the notes are read.</p>
+                                <div class="pitch-drop" id="pitch-drop">
+                                    <div class="notes-drop-title">Drop MIDI or audio here</div>
+                                    <div class="notes-drop-or">or</div>
+                                    <button type="button" class="btn-tool" id="btn-pick">Choose file</button>
+                                    <input id="pitch-file" class="notes-file-input" type="file" accept=".mid,.midi,audio/midi,audio/*,.mp3,.wav,.m4a,.ogg,.flac,.webm,.aac" tabindex="-1">
+                                    <div class="notes-drop-limits">MIDI, mp3, wav, m4a · up to 100 MB · free, no sign-up</div>
+                                    <div class="pitch-drop-busy" id="melody-busy" hidden>
+                                        <div class="notes-busy-bar" aria-hidden="true"></div>
+                                        <p class="melody-busy-text" id="melody-busy-text">Reading notes…</p>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -102,7 +108,7 @@
                     <div class="trainer-stage" id="trainer-stage">
                         <div class="trainer-toolbar">
                             <div class="trainer-session-row">
-                                <p class="melody-now" id="melody-now">Major scale</p>
+                                <p class="melody-now" id="melody-now"><strong class="melody-now-name">Major scale</strong></p>
                                 <p class="trainer-session" id="session-label">Whole song</p>
                                 <p class="trainer-result" id="session-result" hidden></p>
                             </div>
@@ -164,8 +170,8 @@
     <script src="/assets/js/midi-read.js?v=20261225a"></script>
     <script src="/assets/js/live-pitch-helpers.js?v=20261225d"></script>
     <script src="/assets/js/pitch-graph.js?v=20261225g"></script>
-    <script src="/assets/js/pitch-trainer-core.js?v=20261225f"></script>
-    <script src="/assets/js/page-pitch-trainer.js?v=20261225m"></script>
+    <script src="/assets/js/pitch-trainer-core.js?v=20261225g"></script>
+    <script src="/assets/js/page-pitch-trainer.js?v=20261225p"></script>
 <p class="site-legal wrap"><a href="/privacy/">Privacy policy</a></p>
 </body>
 </html>
