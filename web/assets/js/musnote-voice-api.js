@@ -90,22 +90,62 @@
     return { url, raw: data };
   }
 
+  function transcriptFrom(data) {
+    const segments = data.segments || [];
+    const joined = segments
+      .map((seg) => String(seg.text || seg.transcript || '').trim())
+      .filter(Boolean)
+      .join(' ');
+    return {
+      text: String(data.text || '').trim() || joined,
+      language: data.language || data.lang || '',
+      duration: data.duration,
+      segments,
+      task: data.task,
+      raw: data,
+    };
+  }
+
+  function sleep(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  async function pollSpeechTask(task) {
+    const deadline = Date.now() + 10 * 60 * 1000;
+    while (Date.now() < deadline) {
+      const res = await fetch(
+        `${API_BASE}/audio-timing/process/status?task=${encodeURIComponent(task)}`,
+        { headers: { 'X-Client-App': 'musnote-web' } },
+      );
+      if (!res.ok) await readError(res);
+      const data = await res.json();
+      const status = String(data.status || '').toLowerCase();
+      if (status === 'done' || status === 'success') return transcriptFrom(data);
+      if (status === 'error' || status === 'failed') {
+        throw new Error(data.error_message || data.error || 'Transcription failed');
+      }
+      await sleep(1500);
+    }
+    throw new Error('Transcription timed out');
+  }
+
   /**
    * STT via Whisper. Pass exactly one of: file, url, audioBase64.
+   * Uses the async job path so clips longer than 180s still transcribe.
    */
   async function speechToText({ file, url, audioBase64 } = {}) {
     let res;
     if (file) {
       const form = new FormData();
       form.append('file', file, file.name || 'audio.wav');
-      res = await fetch(`${API_BASE}/audio-timing/process`, {
+      res = await fetch(`${API_BASE}/audio-timing/process/async`, {
         method: 'POST',
         headers: { 'X-Client-App': 'musnote-web' },
         body: form,
       });
     } else if (url || audioBase64) {
       const body = url ? { url } : { audio_base64: audioBase64 };
-      res = await fetch(`${API_BASE}/audio-timing/process`, {
+      res = await fetch(`${API_BASE}/audio-timing/process/async`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -118,14 +158,14 @@
     }
     if (!res.ok) await readError(res);
     const data = await res.json();
-    return {
-      text: data.text || '',
-      language: data.language || data.lang || '',
-      duration: data.duration,
-      segments: data.segments || [],
-      task: data.task,
-      raw: data,
-    };
+    const status = String(data.status || '').toLowerCase();
+    if (status === 'done' || status === 'success' || data.text || (data.segments || []).length) {
+      if (status === 'done' || status === 'success' || data['is-full-proceed'] || data.is_full_proceed) {
+        return transcriptFrom(data);
+      }
+    }
+    if (!data.task) throw new Error('Transcription returned no task id');
+    return pollSpeechTask(data.task);
   }
 
   /** STT/TTS helpers for MusNote tool pages. */
