@@ -485,8 +485,7 @@
   color: #fff;
 }
 
-.melody-tab:disabled,
-.melody-demo:disabled {
+.melody-tab:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
@@ -500,9 +499,50 @@
   min-width: 0;
 }
 
-.melody-pane.is-inactive {
+.melody-pane.is-inactive,
+.melody-level-pane.is-inactive {
   visibility: hidden;
   pointer-events: none;
+}
+
+.melody-level-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.85rem;
+}
+
+.melody-level-tab {
+  border: 1px solid var(--mn-green-200);
+  background: #fff;
+  color: var(--mn-green-700);
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  font: inherit;
+  font-size: var(--mn-fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.melody-level-tab[aria-selected="true"] {
+  background: var(--mn-green-50);
+  border-color: var(--mn-green-600);
+  color: var(--mn-ink);
+}
+
+.melody-level-tab:disabled,
+.melody-demo:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.melody-level-panes {
+  display: grid;
+}
+
+.melody-level-pane {
+  grid-area: 1 / 1;
+  min-width: 0;
 }
 
 .melody-demo-groups {
@@ -520,8 +560,21 @@
 
 .melody-demos {
   display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.melody-demo-item {
+  display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  align-items: baseline;
+  gap: 0.35rem 0.7rem;
+}
+
+.melody-demo-sound {
+  font-size: var(--mn-fs-sm);
+  font-weight: 400;
+  color: var(--mn-muted);
 }
 
 .melody-file-pane {

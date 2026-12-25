@@ -18,9 +18,12 @@
   const btnPick = document.getElementById('btn-pick');
   const tabDemo = document.getElementById('tab-demo');
   const tabFile = document.getElementById('tab-file');
+  const tabEasy = document.getElementById('tab-easy');
+  const tabPro = document.getElementById('tab-pro');
   const demoPane = document.getElementById('demo-pane');
   const filePane = document.getElementById('file-pane');
-  const demoGroupsEl = document.getElementById('demo-groups');
+  const easyGroupsEl = document.getElementById('easy-groups');
+  const proGroupsEl = document.getElementById('pro-groups');
   const savedFileNameEl = document.getElementById('saved-file-name');
   const savedFileMetaEl = document.getElementById('saved-file-meta');
   const busyOverlayEl = document.getElementById('melody-busy');
@@ -28,7 +31,7 @@
   const trainerStage = document.getElementById('trainer-stage');
   const accuracyInputs = document.querySelectorAll('input[name="accuracy"]');
   const lengthInputs = document.querySelectorAll('input[name="length"]');
-  if (!canvas || !drop || !input || !sessionEl || !resultEl || !melodyNowEl || !savedFileEl || !demoGroupsEl || !savedFileNameEl || !savedFileMetaEl || !window.MusnotePitchGraph || !window.MusnotePitchTrainer) return;
+  if (!canvas || !drop || !input || !sessionEl || !resultEl || !melodyNowEl || !savedFileEl || !tabEasy || !tabPro || !easyGroupsEl || !proGroupsEl || !savedFileNameEl || !savedFileMetaEl || !window.MusnotePitchGraph || !window.MusnotePitchTrainer) return;
 
   const host = location.hostname;
   const local = host === 'localhost' || host === '127.0.0.1';
@@ -43,6 +46,7 @@
   const MIDI_EXT = /\.(mid|midi)$/i;
   const STORE_KEY = 'musnote.pitchTrainer.session';
   const Core = MusnotePitchTrainer;
+  const firstDemo = Core.DEMOS[0];
 
   let tolCents = 100;
   let graph = MusnotePitchGraph.mount(canvas, {
@@ -54,7 +58,7 @@
   let phrases = [];
   let phrase = 0;
   let wholeSong = true;
-  let melodyName = 'Major scale';
+  let melodyName = firstDemo.name;
   let monitor = null;
   let voiceFrames = [];
   let noteStates = {};
@@ -68,7 +72,8 @@
   let loadingMelody = false;
   let loadedFrom = 'demo';
   let openTab = 'demo';
-  let demoId = 'major';
+  let demoId = firstDemo.id;
+  let demoLevel = firstDemo.level || 'easy';
   let savedFile = null;
 
   function setStatus(kind, message) {
@@ -119,11 +124,13 @@
     nameEl.textContent = melodyName;
     const metaEl = document.createElement('span');
     metaEl.className = 'melody-now-meta';
-    metaEl.textContent = ' · ' + notes.length + ' notes';
+    const demoSound = Core.demoById(demoId).sound;
+    const soundBit = loadedFrom === 'demo' && demoSound ? ' · sing on “' + demoSound + '”' : '';
+    metaEl.textContent = soundBit + ' · ' + notes.length + ' notes';
     melodyNowEl.append(nameEl, metaEl);
   }
 
-  function showMelodyPane(pane, on) {
+  function showPane(pane, on) {
     pane.classList.toggle('is-inactive', !on);
     pane.setAttribute('aria-hidden', on ? 'false' : 'true');
     pane.inert = !on;
@@ -144,6 +151,7 @@
         file,
         loadedFrom: data.loadedFrom === 'file' && file ? 'file' : 'demo',
         demoId: storedDemo.id,
+        demoLevel: storedDemo.level || 'easy',
       };
     } catch (_) {
       return null;
@@ -154,7 +162,7 @@
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({
         loadedFrom: loadedFrom === 'file' ? 'file' : 'demo',
-        demoId: demoId || 'major',
+        demoId: demoId || firstDemo.id,
         file: savedFile ? { name: savedFile.name, notes: normalizeNotes(savedFile.notes) } : null,
       }));
     } catch (_) {}
@@ -164,11 +172,17 @@
     const onFile = openTab === 'file';
     tabDemo.setAttribute('aria-selected', onFile ? 'false' : 'true');
     tabFile.setAttribute('aria-selected', onFile ? 'true' : 'false');
-    showMelodyPane(demoPane, !onFile);
-    showMelodyPane(filePane, onFile);
+    showPane(demoPane, !onFile);
+    showPane(filePane, onFile);
     tabDemo.disabled = loadingMelody;
     tabFile.disabled = loadingMelody;
-    demoGroupsEl.querySelectorAll('button').forEach((btn) => {
+    tabEasy.setAttribute('aria-selected', demoLevel === 'pro' ? 'false' : 'true');
+    tabPro.setAttribute('aria-selected', demoLevel === 'pro' ? 'true' : 'false');
+    showPane(easyGroupsEl, demoLevel !== 'pro');
+    showPane(proGroupsEl, demoLevel === 'pro');
+    tabEasy.disabled = loadingMelody;
+    tabPro.disabled = loadingMelody;
+    demoPane.querySelectorAll('.melody-demo').forEach((btn) => {
       btn.classList.toggle('is-on', loadedFrom === 'demo' && btn.dataset.id === demoId);
       btn.disabled = loadingMelody;
     });
@@ -253,6 +267,7 @@
     openTab = 'demo';
     loadedFrom = 'demo';
     demoId = demo.id;
+    demoLevel = demo.level || 'easy';
     loadNotes(demo.notes, demo.name);
     saveStore();
     if (scrollAfter) scrollTrainerIfNeeded();
@@ -471,9 +486,10 @@
     }
   }
 
-  function fillDemoGroups() {
+  function fillLevelGroups(host, level) {
     const demoGroups = [];
     Core.DEMOS.forEach((demo) => {
+      if (demo.level !== level) return;
       let group = demoGroups.find((row) => row.name === demo.group);
       if (!group) {
         group = { name: demo.group, demos: [] };
@@ -490,17 +506,39 @@
       const row = document.createElement('div');
       row.className = 'melody-demos';
       group.demos.forEach((demo) => {
+        const item = document.createElement('div');
+        item.className = 'melody-demo-item';
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'melody-demo';
         btn.dataset.id = demo.id;
         btn.textContent = demo.name;
         btn.addEventListener('click', () => chooseDemo(demo.id, true));
-        row.appendChild(btn);
+        const sound = document.createElement('span');
+        sound.className = 'melody-demo-sound';
+        sound.textContent = 'Sing on “' + demo.sound + '”';
+        item.append(btn, sound);
+        row.appendChild(item);
       });
       wrap.append(label, row);
-      demoGroupsEl.appendChild(wrap);
+      host.appendChild(wrap);
     });
+  }
+
+  function fillDemoGroups() {
+    fillLevelGroups(easyGroupsEl, 'easy');
+    fillLevelGroups(proGroupsEl, 'pro');
+  }
+
+  function chooseLevel(level) {
+    if (loadingMelody) return;
+    const current = Core.demoById(demoId);
+    if (current.level === level && loadedFrom === 'demo') {
+      demoLevel = level;
+      setButtons();
+      return;
+    }
+    chooseDemo(Core.firstDemoForLevel(level).id, false);
   }
 
   fillDemoGroups();
@@ -527,6 +565,8 @@
 
   tabDemo.addEventListener('click', () => chooseDemo(demoId, false));
   tabFile.addEventListener('click', () => openSavedFileTab(false));
+  tabEasy.addEventListener('click', () => chooseLevel('easy'));
+  tabPro.addEventListener('click', () => chooseLevel('pro'));
   btnListen.addEventListener('click', () => startSession('listen'));
   btnSing.addEventListener('click', () => startSession('sing'));
   btnStop.addEventListener('click', () => stopSession(false));
@@ -571,6 +611,7 @@
   if (stored) {
     savedFile = stored.file;
     demoId = stored.demoId;
+    demoLevel = stored.demoLevel || 'easy';
     if (stored.loadedFrom === 'file' && savedFile) {
       openTab = 'file';
       loadedFrom = 'file';
@@ -579,7 +620,7 @@
       chooseDemo(demoId, false);
     }
   } else {
-    chooseDemo('major', false);
+    chooseDemo(firstDemo.id, false);
   }
   raf = requestAnimationFrame(tick);
 })();

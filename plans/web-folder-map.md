@@ -26,7 +26,7 @@
 | `assets/js/live-pitch-helpers.js` | Mic pitch + buffer range + pitched playback |
 | `assets/js/midi-read.js` | Read a `.mid` file into timed notes |
 | `assets/js/pitch-graph.js` | Reusable pitch graph (`MusnotePitchGraph.mount`) |
-| `assets/js/pitch-trainer-core.js` | Phrase split and hit scoring for the singing pitch trainer. No UI |
+| `assets/js/pitch-trainer-core.js` | Phrase split, hit scoring, and warmup demos for the singing pitch trainer. No UI |
 | `assets/js/page-*.js` | One script per tool page |
 | `assets/js/language.js` | EN/RU/DE path switcher + `data-translate` |
 | `assets/js/chords-shared.js` plus `chords-patterns.js`, `chords-hops.js`, `chords-clock.js`, `chords-chart.js` | Chord pages |

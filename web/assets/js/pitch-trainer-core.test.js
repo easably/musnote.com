@@ -33,25 +33,30 @@ assert.strictEqual(silent.notes[0].state, 'none');
 assert.strictEqual(silent.enough, false);
 
 assert.ok(Trainer.PRACTICE.length >= 8);
-assert.ok(Array.isArray(Trainer.DEMOS) && Trainer.DEMOS.length >= 12);
+assert.ok(Array.isArray(Trainer.DEMOS) && Trainer.DEMOS.length >= 10);
 assert.strictEqual(Trainer.DEMOS[0].notes, Trainer.PRACTICE);
-assert.strictEqual(Trainer.demoById('missing').id, 'major');
+assert.strictEqual(Trainer.demoById('missing').id, 'lip-trill');
+assert.strictEqual(Trainer.firstDemoForLevel('pro').level, 'pro');
 
 const demoIds = new Set();
-const demoGroups = new Set();
+const groupsByLevel = { easy: new Set(), pro: new Set() };
 Trainer.DEMOS.forEach((demo) => {
-  assert.ok(demo.id && demo.name && demo.group);
+  assert.ok(demo.id && demo.name && demo.group && demo.level && demo.sound);
+  assert.ok(demo.level === 'easy' || demo.level === 'pro');
   assert.ok(!demoIds.has(demo.id));
   demoIds.add(demo.id);
-  demoGroups.add(demo.group);
-  assert.ok(demo.notes.length >= 8);
+  groupsByLevel[demo.level].add(demo.group);
+  assert.ok(demo.notes.length >= 3);
   demo.notes.forEach((n, i) => {
     assert.ok(n.end > n.start);
     if (i) assert.ok(n.start >= demo.notes[i - 1].start);
   });
 });
-assert.ok(demoGroups.size >= 4);
+assert.ok(groupsByLevel.easy.size >= 3 && groupsByLevel.easy.size <= 4);
+assert.ok(groupsByLevel.pro.size >= 3 && groupsByLevel.pro.size <= 4);
 
-const twoPhrase = Trainer.demoById('two-phrase');
-assert.ok(Trainer.phrasesFromNotes(twoPhrase.notes).length >= 2);
+const easyPhrase = Trainer.demoById('easy-phrase');
+assert.ok(Trainer.phrasesFromNotes(easyPhrase.notes).length >= 2);
+const leapPhrase = Trainer.demoById('leap-phrase');
+assert.ok(Trainer.phrasesFromNotes(leapPhrase.notes).length >= 2);
 console.log('pitch-trainer-core ok');

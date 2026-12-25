@@ -68,7 +68,7 @@ Shared JS worth knowing:
 | `assets/js/falling-notes.js` | Notes on the keys |
 | `assets/js/midi-read.js` | Read a `.mid` file |
 | `assets/js/pitch-graph.js` | Live pitch graph |
-| `assets/js/pitch-trainer-core.js` | Phrase split and hit scoring |
+| `assets/js/pitch-trainer-core.js` | Phrase split, hit scoring, and warmup demos |
 | `assets/js/live-pitch-helpers.js` | Mic pitch |
 | `assets/js/musnote-voice-api.js` | Speech-to-text / text-to-speech client |
 | `assets/js/site-chrome.js` | Mobile nav |

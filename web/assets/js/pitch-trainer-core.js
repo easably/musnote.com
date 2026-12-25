@@ -132,44 +132,37 @@
     return out;
   }
 
-  const PRACTICE = [
-    { midi: 60, start: 0.4, end: 1.1 },
-    { midi: 62, start: 1.2, end: 1.9 },
-    { midi: 64, start: 2.0, end: 2.7 },
-    { midi: 65, start: 2.8, end: 3.5 },
-    { midi: 67, start: 3.6, end: 4.6 },
-    { midi: 65, start: 5.0, end: 5.7 },
-    { midi: 64, start: 5.8, end: 6.5 },
-    { midi: 62, start: 6.6, end: 7.3 },
-    { midi: 60, start: 7.4, end: 8.4 },
-  ];
+  const PRACTICE = notesInOrder([60, 62, 64, 65, 67, 65, 64, 62, 60], 0.4, 0.7, 0.1);
 
-  const CLIMB_MIDIS = [];
-  for (let midi = 60; midi <= 84; midi++) CLIMB_MIDIS.push(midi);
-  for (let midi = 83; midi >= 60; midi--) CLIMB_MIDIS.push(midi);
+  const EASY_PHRASE_NOTES = notesInOrder([60, 62, 64, 67, 64], 0.4, 0.7, 0.12).concat(
+    notesInOrder([67, 65, 64, 62, 60], 5.7, 0.7, 0.12)
+  );
 
-  const TWO_PHRASE_NOTES = notesInOrder([60, 64, 67, 72], 0.4, 0.62, 0.14).concat(
-    notesInOrder([72, 67, 64, 60], 4.6, 0.62, 0.14)
+  const LEAP_PHRASE_NOTES = notesInOrder([60, 67, 64, 72, 69], 0.4, 0.55, 0.12).concat(
+    notesInOrder([65, 72, 67, 62, 60], 5.0, 0.55, 0.12)
   );
 
   const DEMOS = [
-    { id: 'major', group: 'Scales', name: 'Major scale', notes: PRACTICE },
-    { id: 'minor', group: 'Scales', name: 'Minor scale', notes: notesInOrder([60, 62, 63, 65, 67, 68, 70, 72, 70, 68, 67, 65, 63, 62, 60], 0.4, 0.7, 0.1) },
-    { id: 'chromatic', group: 'Scales', name: 'Chromatic scale', notes: notesInOrder([60, 61, 62, 63, 64, 65, 66, 67, 66, 65, 64, 63, 62, 61, 60], 0.4, 0.42, 0.08) },
-    { id: 'pentatonic', group: 'Scales', name: 'Major pentatonic', notes: notesInOrder([60, 62, 64, 67, 69, 67, 64, 62, 60], 0.4, 0.7, 0.1) },
-    { id: 'five-note', group: 'Patterns', name: 'Five-note warmup', notes: notesInOrder([60, 62, 64, 65, 67, 65, 64, 62, 60], 0.4, 0.7, 0.1) },
-    { id: 'thirds', group: 'Patterns', name: 'Thirds', notes: notesInOrder([60, 64, 62, 65, 64, 67, 65, 69, 67, 71, 69, 72, 67, 64, 60], 0.4, 0.55, 0.1) },
-    { id: 'neighbor', group: 'Patterns', name: 'Neighbor tones', notes: notesInOrder([60, 62, 60, 62, 64, 62, 64, 65, 64, 65, 67, 65, 64, 62, 60], 0.4, 0.38, 0.08) },
-    { id: 'arpeggio', group: 'Arpeggios', name: 'Major arpeggio', notes: notesInOrder([60, 64, 67, 72, 76, 72, 67, 64, 60], 0.4, 0.7, 0.1) },
-    { id: 'minor-arpeggio', group: 'Arpeggios', name: 'Minor arpeggio', notes: notesInOrder([60, 63, 67, 72, 75, 72, 67, 63, 60], 0.4, 0.7, 0.1) },
-    { id: 'octaves', group: 'Jumps and range', name: 'Octave jumps', notes: notesInOrder([60, 72, 62, 74, 64, 76, 65, 77, 67, 79, 67, 60], 0.4, 0.62, 0.16) },
-    { id: 'fifths', group: 'Jumps and range', name: 'Fifth jumps', notes: notesInOrder([60, 67, 62, 69, 64, 71, 65, 72, 67, 60], 0.4, 0.62, 0.16) },
-    { id: 'climb', group: 'Jumps and range', name: 'Two-octave climb', notes: notesInOrder(CLIMB_MIDIS, 0.4, 0.42, 0.08) },
-    { id: 'two-phrase', group: 'Phrases', name: 'Two-phrase tune', notes: TWO_PHRASE_NOTES },
+    { id: 'lip-trill', level: 'easy', group: 'Closed sounds', name: 'Lip-trill five-note', sound: 'brrr', notes: PRACTICE },
+    { id: 'hum-thirds', level: 'easy', group: 'Closed sounds', name: 'Humming thirds', sound: 'mmm', notes: notesInOrder([60, 64, 62, 65, 64, 67, 64, 60], 0.4, 0.72, 0.12) },
+    { id: 'ng-siren', level: 'easy', group: 'Closed sounds', name: 'NG slide to the fifth', sound: 'ng', notes: notesInOrder([60, 61, 62, 63, 64, 65, 66, 67, 66, 65, 64, 63, 62, 61, 60], 0.4, 0.28, 0.04) },
+    { id: 'mah-five', level: 'easy', group: 'Open vowels', name: 'Five-note on mah', sound: 'mah', notes: notesInOrder([60, 62, 64, 65, 67, 65, 64, 62, 60], 0.4, 0.68, 0.1) },
+    { id: 'oo-octave', level: 'easy', group: 'Open vowels', name: 'Octave arpeggio', sound: 'oo', notes: notesInOrder([60, 64, 67, 72, 67, 64, 60, 64, 67, 72], 0.4, 0.7, 0.12) },
+    { id: 'easy-phrase', level: 'easy', group: 'First phrase', name: 'Easy two-phrase tune', sound: 'ah', notes: EASY_PHRASE_NOTES },
+    { id: 'gee-run', level: 'pro', group: 'Agility', name: 'Fast chromatic run', sound: 'gee', notes: notesInOrder([60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 71, 70, 69, 68, 67, 66, 65, 64, 63, 62, 61, 60], 0.35, 0.22, 0.04) },
+    { id: 'ya-staccato', level: 'pro', group: 'Agility', name: 'Staccato leaps', sound: 'ya', notes: notesInOrder([60, 67, 64, 72, 65, 69, 62, 67, 60], 0.4, 0.22, 0.2) },
+    { id: 'nay-arpeggio', level: 'pro', group: 'Range and leaps', name: 'Octave-and-a-half arpeggio', sound: 'nay', notes: notesInOrder([60, 64, 67, 72, 76, 79, 76, 72, 67, 64, 60], 0.4, 0.48, 0.08) },
+    { id: 'gee-octaves', level: 'pro', group: 'Range and leaps', name: 'Octaves through the break', sound: 'gee', notes: notesInOrder([60, 72, 62, 74, 64, 76, 65, 77, 67, 79, 60], 0.4, 0.5, 0.14) },
+    { id: 'ah-messa', level: 'pro', group: 'Control', name: 'Held notes, swell and fade', sound: 'ah', notes: notesInOrder([60, 67, 72], 0.5, 2.4, 0.45) },
+    { id: 'leap-phrase', level: 'pro', group: 'Control', name: 'Leap phrase', sound: 'ah', notes: LEAP_PHRASE_NOTES },
   ];
 
   function demoById(id) {
     return DEMOS.find((demo) => demo.id === id) || DEMOS[0];
+  }
+
+  function firstDemoForLevel(level) {
+    return DEMOS.find((demo) => demo.level === level) || DEMOS[0];
   }
 
   return {
@@ -186,5 +179,6 @@
     PRACTICE,
     DEMOS,
     demoById,
+    firstDemoForLevel,
   };
 });
