@@ -22,7 +22,7 @@ class LanguageManager {
 
     async loadTranslations() {
         try {
-            const response = await fetch('/assets/translations/translations.json?v=20261225a');
+            const response = await fetch('/assets/translations/translations.json?v=20261225b');
             this.translations = await response.json();
         } catch (error) {
             console.error('Failed to load translations:', error);
@@ -46,7 +46,7 @@ class LanguageManager {
                     'features.articles.description': 'Read comprehensive articles about music theory and piano techniques.',
                     'articles.recent': 'Recent Articles',
                     'articles.view_all': 'View All Articles',
-                    'footer.about': 'MusNote',
+                    'footer.brand': 'MusNote',
                     'footer.description': 'Your comprehensive platform for learning music theory and piano.',
                     'footer.links': 'Quick Links',
                     'footer.languages': 'Languages',
@@ -70,7 +70,7 @@ class LanguageManager {
                     'features.articles.description': 'Читайте подробные статьи о теории музыки и техниках игры на пианино.',
                     'articles.recent': 'Последние статьи',
                     'articles.view_all': 'Все статьи',
-                    'footer.about': 'MusNote',
+                    'footer.brand': 'MusNote',
                     'footer.description': 'Ваша комплексная платформа для изучения теории музыки и пианино.',
                     'footer.links': 'Быстрые ссылки',
                     'footer.languages': 'Языки',
@@ -94,7 +94,7 @@ class LanguageManager {
                     'features.articles.description': 'Lesen Sie umfassende Artikel über Musiktheorie und Klaviertechniken.',
                     'articles.recent': 'Neueste Artikel',
                     'articles.view_all': 'Alle Artikel anzeigen',
-                    'footer.about': 'MusNote',
+                    'footer.brand': 'MusNote',
                     'footer.description': 'Ihre umfassende Plattform zum Lernen von Musiktheorie und Klavier.',
                     'footer.links': 'Schnelle Links',
                     'footer.languages': 'Sprachen',
@@ -170,39 +170,6 @@ class LanguageManager {
             return this.translations.en[key];
         }
         return key;
-    }
-
-    // Method to update page language without reload
-    updateLanguage(language) {
-        this.currentLanguage = language;
-        this.applyTranslations();
-        
-        // Update document language
-        document.documentElement.lang = language;
-        
-        // Update meta tags
-        this.updateMetaTags(language);
-    }
-
-    updateMetaTags(language) {
-        const titles = {
-            en: 'MusNote — Hear your voice. Match the phrase.',
-            ru: 'MusNote — Услышь голос. Попади во фразу.',
-            de: 'MusNote — Hör deine Stimme. Triff die Phrase.'
-        };
-        
-        const descriptions = {
-            en: 'A calm voice mirror for language intonation and speaking confidence — shadow phrases with live pitch.',
-            ru: 'Спокойное зеркало голоса для интонации языка и уверенной речи — shadowing с live pitch.',
-            de: 'Ein ruhiger Stimmspiegel für Sprachintonation und Sprechsicherheit — Shadowing mit Live-Pitch.'
-        };
-
-        document.title = titles[language] || titles.en;
-        
-        const metaDescription = document.querySelector('meta[name="description"]');
-        if (metaDescription) {
-            metaDescription.content = descriptions[language] || descriptions.en;
-        }
     }
 }
 

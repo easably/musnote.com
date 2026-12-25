@@ -14,19 +14,19 @@
 | `assets/css/app-landing.css` | `/app/` hero + tools hub iOS promo |
 | `assets/css/responsive.css` | Breakpoints for chrome + home |
 | `assets/css/chords.css` | Chord hub and the four chord pages |
-| `assets/css/piano.css` / `chord-tutorial.css` | Legacy piano page. Old chord lesson now redirects. |
+| `assets/css/piano.css` | Ear-helper piano page |
 
 ## JS
 
 | File | Purpose |
 |------|---------|
-| `assets/js/site-chrome.js` | Mobile nav + smooth anchors (prefer this) |
-| `assets/js/main.js` | Same as `site-chrome.js` (legacy filename) |
+| `assets/js/site-chrome.js` | Mobile nav + smooth anchors |
 | `assets/js/musnote-voice-api.js` | STT/TTS client → FreeDubbing (`MusnoteVoiceCloud`) |
 | `assets/js/musnote-app-install.js` | TestFlight / Play URLs (`MUSNOTE_APP`) for `/app/` CTAs |
 | `assets/js/live-pitch-helpers.js` | Mic pitch + buffer range + pitched playback |
 | `assets/js/midi-read.js` | Read a `.mid` file into timed notes |
 | `assets/js/pitch-graph.js` | Reusable pitch graph (`MusnotePitchGraph.mount`) |
+| `assets/js/pitch-trainer-core.js` | Phrase split and hit scoring for the singing pitch trainer. No UI |
 | `assets/js/page-*.js` | One script per tool page |
 | `assets/js/language.js` | EN/RU/DE path switcher + `data-translate` |
 | `assets/js/chords-shared.js` plus `chords-patterns.js`, `chords-hops.js`, `chords-clock.js`, `chords-chart.js` | Chord pages |
