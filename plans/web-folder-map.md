@@ -25,6 +25,7 @@
 | `assets/js/musnote-app-install.js` | TestFlight / Play URLs (`MUSNOTE_APP`) for `/app/` CTAs |
 | `assets/js/live-pitch-helpers.js` | Mic pitch + buffer range + pitched playback |
 | `assets/js/midi-read.js` | Read a `.mid` file into timed notes |
+| `assets/js/midi-shift.js` | Shift timed notes to Bass / Baritone / Tenor / Alto / Mezzo / Soprano |
 | `assets/js/pitch-graph.js` | Reusable pitch graph (`MusnotePitchGraph.mount`) |
 | `assets/js/pitch-trainer-core.js` | Phrase split, hit scoring, and warmup demos for the singing pitch trainer. No UI |
 | `assets/js/page-*.js` | One script per tool page |

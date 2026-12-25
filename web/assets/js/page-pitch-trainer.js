@@ -29,9 +29,13 @@
   const busyOverlayEl = document.getElementById('melody-busy');
   const busyTextEl = document.getElementById('melody-busy-text');
   const trainerStage = document.getElementById('trainer-stage');
+  const voicePicksEl = document.getElementById('voice-picks');
+  const voiceMetaEl = document.getElementById('voice-meta');
+  const btnShiftDown = document.getElementById('btn-shift-down');
+  const btnShiftUp = document.getElementById('btn-shift-up');
   const accuracyInputs = document.querySelectorAll('input[name="accuracy"]');
   const lengthInputs = document.querySelectorAll('input[name="length"]');
-  if (!canvas || !drop || !input || !sessionEl || !resultEl || !melodyNowEl || !savedFileEl || !tabEasy || !tabPro || !easyGroupsEl || !proGroupsEl || !savedFileNameEl || !savedFileMetaEl || !window.MusnotePitchGraph || !window.MusnotePitchTrainer) return;
+  if (!canvas || !drop || !input || !sessionEl || !resultEl || !melodyNowEl || !savedFileEl || !tabEasy || !tabPro || !easyGroupsEl || !proGroupsEl || !savedFileNameEl || !savedFileMetaEl || !voicePicksEl || !voiceMetaEl || !btnShiftDown || !btnShiftUp || !window.MusnotePitchGraph || !window.MusnotePitchTrainer || !window.MusnoteMidiShift) return;
 
   const host = location.hostname;
   const local = host === 'localhost' || host === '127.0.0.1';
@@ -46,7 +50,9 @@
   const MIDI_EXT = /\.(mid|midi)$/i;
   const STORE_KEY = 'musnote.pitchTrainer.session';
   const Core = MusnotePitchTrainer;
+  const Shift = MusnoteMidiShift;
   const firstDemo = Core.DEMOS[0];
+  const DEFAULT_VOICE = 'tenor';
 
   let tolCents = 100;
   let graph = MusnotePitchGraph.mount(canvas, {
@@ -54,6 +60,7 @@
     emptyHint: 'Load a melody, then Listen or Sing.',
   });
 
+  let sourceNotes = [];
   let notes = [];
   let phrases = [];
   let phrase = 0;
@@ -74,6 +81,8 @@
   let openTab = 'demo';
   let demoId = firstDemo.id;
   let demoLevel = firstDemo.level || 'easy';
+  let voiceId = DEFAULT_VOICE;
+  let shiftSteps = 0;
   let savedFile = null;
 
   function setStatus(kind, message) {
@@ -126,7 +135,8 @@
     metaEl.className = 'melody-now-meta';
     const demoSound = Core.demoById(demoId).sound;
     const soundBit = loadedFrom === 'demo' && demoSound ? ' · sing on “' + demoSound + '”' : '';
-    metaEl.textContent = soundBit + ' · ' + notes.length + ' notes';
+    const voiceBit = ' · ' + voiceLabel();
+    metaEl.textContent = soundBit + voiceBit + ' · ' + notes.length + ' notes';
     melodyNowEl.append(nameEl, metaEl);
   }
 
@@ -152,6 +162,8 @@
         loadedFrom: data.loadedFrom === 'file' && file ? 'file' : 'demo',
         demoId: storedDemo.id,
         demoLevel: storedDemo.level || 'easy',
+        voiceId: storedVoiceId(data.voiceId),
+        shiftSteps: Shift.clampShift(data.shiftSteps),
       };
     } catch (_) {
       return null;
@@ -164,6 +176,8 @@
         loadedFrom: loadedFrom === 'file' ? 'file' : 'demo',
         demoId: demoId || firstDemo.id,
         file: savedFile ? { name: savedFile.name, notes: normalizeNotes(savedFile.notes) } : null,
+        voiceId,
+        shiftSteps,
       }));
     } catch (_) {}
   }
@@ -195,6 +209,7 @@
       savedFileNameEl.textContent = '';
       savedFileMetaEl.textContent = '';
     }
+    paintVoiceBar();
     paintMelodyNow();
     btnPick.disabled = loadingMelody;
     drop.classList.toggle('is-busy', loadingMelody);
@@ -230,9 +245,31 @@
     }
   }
 
-  function loadNotes(list, name) {
-    stopSession(true);
-    notes = normalizeNotes(list).map((n, i) => ({
+  function storedVoiceId(id) {
+    if (id === 'original' || id === 'custom') return id;
+    return Shift.voiceById(id) ? id : DEFAULT_VOICE;
+  }
+
+  function fittedShift() {
+    const voice = Shift.voiceById(voiceId);
+    return voice ? Shift.fitShift(sourceNotes, voice) : 0;
+  }
+
+  function voiceLabel() {
+    const voice = Shift.voiceById(voiceId);
+    if (voice && shiftSteps === Shift.fitShift(sourceNotes, voice)) return voice.name;
+    if (voiceId === 'original' && shiftSteps === 0) return 'Original';
+    if (!shiftSteps) return 'Original';
+    return (shiftSteps > 0 ? 'Higher ' : 'Lower ') + Math.abs(shiftSteps);
+  }
+
+  function shiftText() {
+    if (!shiftSteps) return 'as written';
+    return Math.abs(shiftSteps) + (Math.abs(shiftSteps) === 1 ? ' step ' : ' steps ') + (shiftSteps < 0 ? 'lower' : 'higher');
+  }
+
+  function applyShift() {
+    notes = Shift.shiftNotes(sourceNotes, shiftSteps).map((n, i) => ({
       id: i,
       midi: n.midi,
       start: n.start,
@@ -240,6 +277,88 @@
       velocity: n.velocity,
     }));
     phrases = Core.phrasesFromNotes(notes);
+  }
+
+  function paintVoiceBar() {
+    const locked = loadingMelody || !!mode;
+    voicePicksEl.querySelectorAll('button').forEach((btn) => {
+      const id = btn.dataset.voice;
+      const voice = Shift.voiceById(id);
+      const on = id === 'original'
+        ? voiceId === 'original' && shiftSteps === 0
+        : id === voiceId && voice && shiftSteps === Shift.fitShift(sourceNotes, voice);
+      btn.classList.toggle('is-on', !!on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.disabled = locked;
+    });
+    btnShiftDown.disabled = locked || shiftSteps <= -Shift.SHIFT_LIMIT;
+    btnShiftUp.disabled = locked || shiftSteps >= Shift.SHIFT_LIMIT;
+    voiceMetaEl.textContent = voiceLabel() + ' · ' + shiftText();
+  }
+
+  function fillVoicePicks() {
+    const original = document.createElement('button');
+    original.type = 'button';
+    original.className = 'melody-voice-pick';
+    original.dataset.voice = 'original';
+    original.setAttribute('aria-pressed', 'false');
+    original.textContent = 'Original';
+    original.addEventListener('click', () => chooseVoice('original'));
+    voicePicksEl.appendChild(original);
+    Shift.VOICES.forEach((voice) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'melody-voice-pick';
+      btn.dataset.voice = voice.id;
+      btn.setAttribute('aria-pressed', 'false');
+      btn.textContent = voice.name;
+      btn.addEventListener('click', () => chooseVoice(voice.id));
+      voicePicksEl.appendChild(btn);
+    });
+  }
+
+  function chooseVoice(id) {
+    if (loadingMelody || mode) return;
+    voiceId = storedVoiceId(id);
+    shiftSteps = voiceId === 'original' ? 0 : fittedShift();
+    stopSession(true);
+    applyShift();
+    phrase = 0;
+    noteStates = {};
+    clearResult();
+    graph.resetRange();
+    saveStore();
+    setButtons();
+  }
+
+  function voiceIdAfterNudge() {
+    const current = Shift.voiceById(voiceId);
+    if (current && shiftSteps === Shift.fitShift(sourceNotes, current)) return current.id;
+    if (shiftSteps === 0) return 'original';
+    const match = Shift.VOICES.find((voice) => Shift.fitShift(sourceNotes, voice) === shiftSteps);
+    return match ? match.id : 'custom';
+  }
+
+  function nudgeShift(delta) {
+    if (loadingMelody || mode) return;
+    shiftSteps = Shift.clampShift(shiftSteps + delta);
+    voiceId = voiceIdAfterNudge();
+    stopSession(true);
+    applyShift();
+    phrase = 0;
+    noteStates = {};
+    clearResult();
+    graph.resetRange();
+    saveStore();
+    setButtons();
+  }
+
+  function loadNotes(list, name) {
+    stopSession(true);
+    sourceNotes = normalizeNotes(list);
+    if (Shift.voiceById(voiceId)) shiftSteps = fittedShift();
+    else if (voiceId === 'original') shiftSteps = 0;
+    applyShift();
     phrase = 0;
     melodyName = name || 'melody';
     voiceFrames = [];
@@ -542,6 +661,7 @@
   }
 
   fillDemoGroups();
+  fillVoicePicks();
 
   btnPick.addEventListener('click', () => {
     if (!loadingMelody) input.click();
@@ -567,6 +687,8 @@
   tabFile.addEventListener('click', () => openSavedFileTab(false));
   tabEasy.addEventListener('click', () => chooseLevel('easy'));
   tabPro.addEventListener('click', () => chooseLevel('pro'));
+  btnShiftDown.addEventListener('click', () => nudgeShift(-1));
+  btnShiftUp.addEventListener('click', () => nudgeShift(1));
   btnListen.addEventListener('click', () => startSession('listen'));
   btnSing.addEventListener('click', () => startSession('sing'));
   btnStop.addEventListener('click', () => stopSession(false));
@@ -612,6 +734,8 @@
     savedFile = stored.file;
     demoId = stored.demoId;
     demoLevel = stored.demoLevel || 'easy';
+    voiceId = stored.voiceId || DEFAULT_VOICE;
+    shiftSteps = stored.shiftSteps;
     if (stored.loadedFrom === 'file' && savedFile) {
       openTab = 'file';
       loadedFrom = 'file';

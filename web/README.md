@@ -67,6 +67,7 @@ Shared JS worth knowing:
 | `assets/js/notes-export.js` | MIDI and letter-note sheet |
 | `assets/js/falling-notes.js` | Notes on the keys |
 | `assets/js/midi-read.js` | Read a `.mid` file |
+| `assets/js/midi-shift.js` | Shift timed notes to a singing voice |
 | `assets/js/pitch-graph.js` | Live pitch graph |
 | `assets/js/pitch-trainer-core.js` | Phrase split, hit scoring, and warmup demos |
 | `assets/js/live-pitch-helpers.js` | Mic pitch |
@@ -91,6 +92,7 @@ JS checks:
 ```bash
 node web/assets/js/pitch-trainer-core.test.js
 node web/assets/js/midi-read.test.js
+node web/assets/js/midi-shift.test.js
 node web/assets/js/pitch-graph.test.js
 ```
 

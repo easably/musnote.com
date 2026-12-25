@@ -26,7 +26,7 @@
     <link rel="stylesheet" href="/assets/css/main.css">
     <link rel="stylesheet" href="/assets/css/responsive.css">
     <link rel="stylesheet" href="/assets/css/chords.css">
-    <link rel="stylesheet" href="/assets/css/tools.css?v=20261225m">
+    <link rel="stylesheet" href="/assets/css/tools.css?v=20261225o">
     <link rel="stylesheet" href="/assets/css/pitch-graph.css?v=20261225e">
 
 </head>
@@ -64,7 +64,7 @@
             <div class="container">
                 <p class="tool-breadcrumb"><a href="/">Home</a> / <a href="/tools/">Tools</a> / Singing pitch trainer</p>
                 <h1>Singing pitch trainer</h1>
-                <p class="lead"><strong>Pick a warmup or your own file, then listen and sing.</strong> The name of the loaded melody stays above the graph. The live line is your voice — keep it inside the bar.</p>
+                <p class="lead"><strong>Pick your own file or a warmup demo, then listen and sing.</strong> The name of the loaded melody stays above the graph. The live line is your voice — keep it inside the bar.</p>
             </div>
         </section>
 
@@ -75,21 +75,11 @@
                         <div class="melody-head">
                             <p class="melody-label">Melody</p>
                             <div class="melody-tabs" role="tablist" aria-label="Melody source">
-                                <button type="button" class="melody-tab" id="tab-demo" role="tab" aria-selected="true" aria-controls="demo-pane">Demo examples</button>
                                 <button type="button" class="melody-tab" id="tab-file" role="tab" aria-selected="false" aria-controls="file-pane">Your file</button>
+                                <button type="button" class="melody-tab" id="tab-demo" role="tab" aria-selected="true" aria-controls="demo-pane">Warmup demos</button>
                             </div>
                         </div>
                         <div class="melody-panes">
-                            <div id="demo-pane" class="melody-pane" role="tabpanel" aria-labelledby="tab-demo">
-                                <div class="melody-level-tabs" role="tablist" aria-label="Warmup level">
-                                    <button type="button" class="melody-level-tab" id="tab-easy" role="tab" aria-selected="true" aria-controls="easy-groups">Easy warmups</button>
-                                    <button type="button" class="melody-level-tab" id="tab-pro" role="tab" aria-selected="false" aria-controls="pro-groups">For professionals</button>
-                                </div>
-                                <div class="melody-level-panes">
-                                    <div class="melody-demo-groups melody-level-pane" id="easy-groups" role="tabpanel" aria-labelledby="tab-easy"></div>
-                                    <div class="melody-demo-groups melody-level-pane is-inactive" id="pro-groups" role="tabpanel" aria-labelledby="tab-pro" aria-hidden="true" inert></div>
-                                </div>
-                            </div>
                             <div id="file-pane" class="melody-pane melody-file-pane is-inactive" role="tabpanel" aria-labelledby="tab-file" aria-hidden="true" inert>
                                 <p class="saved-file" id="saved-file" hidden>
                                     <span class="saved-file-label">Saved in this browser</span>
@@ -108,6 +98,26 @@
                                         <p class="melody-busy-text" id="melody-busy-text">Reading notes…</p>
                                     </div>
                                 </div>
+                            </div>
+                            <div id="demo-pane" class="melody-pane" role="tabpanel" aria-labelledby="tab-demo">
+                                <p class="melody-demo-lead">These demos are vocal warmups for pitch training. Pick a sound, listen, then sing.</p>
+                                <div class="melody-level-tabs" role="tablist" aria-label="Warmup level">
+                                    <button type="button" class="melody-level-tab" id="tab-easy" role="tab" aria-selected="true" aria-controls="easy-groups">Easy warmups</button>
+                                    <button type="button" class="melody-level-tab" id="tab-pro" role="tab" aria-selected="false" aria-controls="pro-groups">For professionals</button>
+                                </div>
+                                <div class="melody-level-panes">
+                                    <div class="melody-demo-groups melody-level-pane" id="easy-groups" role="tabpanel" aria-labelledby="tab-easy"></div>
+                                    <div class="melody-demo-groups melody-level-pane is-inactive" id="pro-groups" role="tabpanel" aria-labelledby="tab-pro" aria-hidden="true" inert></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="melody-voice" id="melody-voice">
+                            <p class="melody-voice-label">Fit to your voice</p>
+                            <div class="melody-voices" id="voice-picks" role="group" aria-label="Singing voice"></div>
+                            <div class="melody-voice-nudge">
+                                <button type="button" class="btn-tool-secondary" id="btn-shift-down">Lower</button>
+                                <p class="melody-voice-meta" id="voice-meta">Tenor</p>
+                                <button type="button" class="btn-tool-secondary" id="btn-shift-up">Higher</button>
                             </div>
                         </div>
                     </div>
@@ -158,7 +168,7 @@
                     </details>
                     <details>
                         <summary>MIDI or audio</summary>
-                        <p>MIDI is read in the browser. An audio file is sent to the MusNote note service and comes back as notes. Either way the drop zone shows a wait until the notes are ready. Best on a solo voice or a clear melody. The last file’s notes stay in this browser, so you can switch to a warmup and come back. Headphones keep the guide tones out of the mic.</p>
+                        <p>MIDI is read in the browser. An audio file is sent to the MusNote note service and comes back as notes. Either way the drop zone shows a wait until the notes are ready. Fit to your voice moves the melody toward Bass, Baritone, Tenor, Alto, Mezzo, or Soprano. Original keeps the written notes. Best on a solo voice or a clear melody. The last file’s notes stay in this browser, so you can switch to a warmup and come back. Headphones keep the guide tones out of the mic.</p>
                     </details>
                 </div>
             </div>
@@ -175,10 +185,11 @@
 
     <script src="/assets/js/site-chrome.js"></script>
     <script src="/assets/js/midi-read.js?v=20261225a"></script>
+    <script src="/assets/js/midi-shift.js?v=20261225b"></script>
     <script src="/assets/js/live-pitch-helpers.js?v=20261225d"></script>
     <script src="/assets/js/pitch-graph.js?v=20261225g"></script>
     <script src="/assets/js/pitch-trainer-core.js?v=20261225j"></script>
-    <script src="/assets/js/page-pitch-trainer.js?v=20261225r"></script>
+    <script src="/assets/js/page-pitch-trainer.js?v=20261225t"></script>
 <p class="site-legal wrap"><a href="/privacy/">Privacy policy</a></p>
 </body>
 </html>
