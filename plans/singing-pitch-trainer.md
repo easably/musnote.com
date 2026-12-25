@@ -7,7 +7,7 @@ New voice-tool page. Pitch detector stays “what note am I singing”. This pag
 1. Open `/tools/pitch-trainer`.
 2. A short practice melody is already on the graph. Or drop MIDI / audio.
 3. Listen, then Sing. The live line is the voice. Bars are the target notes.
-4. Switch **By phrase** or **Whole song**. Phrase mode walks the melody in stretches split by a pause longer than 1.2 seconds. Whole song plays and scores from the first note to the last.
+4. Default is **Whole song** and **Easy ±100¢**. Switch to **By phrase** to walk the melody in stretches split by a pause longer than 1.2 seconds. Whole song plays and scores from the first note to the last. Phrase navigation sits on the right of the Listen / Sing row.
 5. After the take: percent on pitch, and each bar turns green / yellow / red / grey.
 
 The graph is the reusable `MusnotePitchGraph` from the pitch-detector ship. Height is counted in the browser (YIN). Audio → MIDI still goes to the MusNote note service.

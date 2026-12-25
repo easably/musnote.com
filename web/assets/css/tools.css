@@ -379,17 +379,32 @@
   margin-bottom: 0.85rem;
 }
 
-.trainer-phrase {
-  margin: 0;
-  font-weight: 600;
-  color: var(--mn-ink);
-}
-
-.trainer-modes {
+.trainer-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: 0.75rem 1.25rem;
+  margin-top: 0.5rem;
+}
+
+.trainer-play,
+.trainer-phrase-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.trainer-phrase-nav {
+  margin-left: auto;
+  justify-content: flex-end;
+}
+
+.trainer-session {
+  margin: 0;
+  font-weight: 600;
+  color: var(--mn-ink);
 }
 
 .trainer-choice {

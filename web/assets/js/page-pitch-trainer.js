@@ -20,7 +20,7 @@
   const btnNext = document.getElementById('btn-next');
   const btnPick = document.getElementById('btn-pick');
   const btnPractice = document.getElementById('btn-practice');
-  const tolInputs = document.querySelectorAll('input[name="tol"]');
+  const accuracyInputs = document.querySelectorAll('input[name="accuracy"]');
   const lengthInputs = document.querySelectorAll('input[name="length"]');
   if (!canvas || !drop || !input || !sessionEl || !window.MusnotePitchGraph || !window.MusnotePitchTrainer) return;
 
@@ -37,7 +37,7 @@
   const MIDI_EXT = /\.(mid|midi)$/i;
   const Core = MusnotePitchTrainer;
 
-  let tolCents = 50;
+  let tolCents = 100;
   let graph = MusnotePitchGraph.mount(canvas, {
     tolCents,
     emptyHint: 'Load a melody, then Listen or Sing.',
@@ -46,7 +46,7 @@
   let notes = [];
   let phrases = [];
   let phrase = 0;
-  let wholeSong = false;
+  let wholeSong = true;
   let fileBase = 'practice';
   let monitor = null;
   let sungMidi = null;
@@ -384,10 +384,10 @@
       setStatus('ok', wholeSong ? 'Whole song — Listen, then Sing.' : 'By phrase — Listen, then Sing.');
     });
   });
-  tolInputs.forEach((el) => {
+  accuracyInputs.forEach((el) => {
     el.addEventListener('change', () => {
       if (!el.checked) return;
-      tolCents = Number(el.value) || 50;
+      tolCents = Number(el.value) || 100;
       graph.setTolerance(tolCents);
     });
   });

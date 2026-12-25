@@ -26,7 +26,7 @@
     <link rel="stylesheet" href="/assets/css/main.css">
     <link rel="stylesheet" href="/assets/css/responsive.css">
     <link rel="stylesheet" href="/assets/css/chords.css">
-    <link rel="stylesheet" href="/assets/css/tools.css?v=20261225a">
+    <link rel="stylesheet" href="/assets/css/tools.css?v=20261225c">
     <link rel="stylesheet" href="/assets/css/pitch-graph.css?v=20261225e">
 
 </head>
@@ -72,18 +72,12 @@
             <div class="container">
                 <div class="tool-panel" id="trainer-panel">
                     <h2>1. Hit the notes</h2>
-                    <p class="hint">Listen plays the target tones. Sing starts the mic and scores the phrase, or the whole song. Strict is ±50 cents; Easy is ±100 cents. To see only your own note, open the <a href="/tools/pitch-detector">pitch detector</a>.</p>
+                    <p class="hint">Listen plays the target tones. Sing starts the mic and scores the whole song, or one phrase. Easy is ±100 cents; Strict is ±50 cents. To see only your own note, open the <a href="/tools/pitch-detector">pitch detector</a>.</p>
                     <div class="trainer-toolbar">
-                        <p class="trainer-phrase" id="session-label">Phrase 1 of 1</p>
-                        <div class="trainer-modes">
-                            <div class="trainer-choice" role="radiogroup" aria-label="Practice length">
-                                <label><input type="radio" name="length" value="phrase" checked> By phrase</label>
-                                <label><input type="radio" name="length" value="whole"> Whole song</label>
-                            </div>
-                            <div class="trainer-choice" role="radiogroup" aria-label="Accuracy">
-                                <label><input type="radio" name="tol" value="50" checked> Strict ±50¢</label>
-                                <label><input type="radio" name="tol" value="100"> Easy ±100¢</label>
-                            </div>
+                        <p class="trainer-session" id="session-label">Whole song</p>
+                        <div class="trainer-choice" role="radiogroup" aria-label="Accuracy">
+                            <label><input type="radio" name="accuracy" value="100" checked> Easy ±100¢</label>
+                            <label><input type="radio" name="accuracy" value="50"> Strict ±50¢</label>
                         </div>
                     </div>
                     <div class="musnote-pitch-graph">
@@ -95,12 +89,20 @@
                         <div class="pitch-stat"><div class="value" id="hit-state">—</div><div class="label">Hit</div></div>
                         <div class="pitch-stat"><div class="value" id="hit-score">—</div><div class="label">On pitch</div></div>
                     </div>
-                    <div class="tool-actions">
-                        <button type="button" class="btn-tool-secondary" id="btn-prev">Previous phrase</button>
-                        <button type="button" class="btn-tool" id="btn-listen">Listen</button>
-                        <button type="button" class="btn-tool" id="btn-sing">Sing</button>
-                        <button type="button" class="btn-tool-secondary" id="btn-stop" disabled>Stop</button>
-                        <button type="button" class="btn-tool-secondary" id="btn-next">Next phrase</button>
+                    <div class="trainer-controls">
+                        <div class="trainer-play">
+                            <button type="button" class="btn-tool" id="btn-listen">Listen</button>
+                            <button type="button" class="btn-tool" id="btn-sing">Sing</button>
+                            <button type="button" class="btn-tool-secondary" id="btn-stop" disabled>Stop</button>
+                        </div>
+                        <div class="trainer-phrase-nav">
+                            <div class="trainer-choice" role="radiogroup" aria-label="Practice length">
+                                <label><input type="radio" name="length" value="whole" checked> Whole song</label>
+                                <label><input type="radio" name="length" value="phrase"> By phrase</label>
+                            </div>
+                            <button type="button" class="btn-tool-secondary" id="btn-prev" hidden>Previous phrase</button>
+                            <button type="button" class="btn-tool-secondary" id="btn-next" hidden>Next phrase</button>
+                        </div>
                     </div>
                     <div id="trainer-result" class="trainer-result" hidden></div>
                 </div>
@@ -153,7 +155,7 @@
     <script src="/assets/js/live-pitch-helpers.js?v=20261225d"></script>
     <script src="/assets/js/pitch-graph.js?v=20261225g"></script>
     <script src="/assets/js/pitch-trainer-core.js?v=20261225d"></script>
-    <script src="/assets/js/page-pitch-trainer.js?v=20261225f"></script>
+    <script src="/assets/js/page-pitch-trainer.js?v=20261225h"></script>
 <p class="site-legal wrap"><a href="/privacy/">Privacy policy</a></p>
 </body>
 </html>
