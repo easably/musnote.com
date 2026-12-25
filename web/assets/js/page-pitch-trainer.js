@@ -200,13 +200,14 @@
   }
 
   function showResult(result) {
+    scoreEl.hidden = false;
     if (!result.enough) {
-      clearScore();
+      scoreEl.textContent = 'Not enough singing';
+      scoreEl.setAttribute('aria-label', 'Not enough singing in this ' + sessionNoun());
       return;
     }
     const pct = Math.round(result.hitFraction * 100);
-    scoreEl.hidden = false;
-    scoreEl.textContent = pct + '%';
+    scoreEl.textContent = pct + '% on pitch';
     scoreEl.setAttribute('aria-label', pct + '% on pitch');
   }
 

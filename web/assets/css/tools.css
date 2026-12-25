@@ -421,6 +421,10 @@
   color: var(--mn-green-700);
 }
 
+.trainer-score[hidden] {
+  display: none;
+}
+
 .trainer-choice {
   display: flex;
   flex-wrap: wrap;
