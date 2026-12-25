@@ -10,6 +10,7 @@
 | `assets/css/home.css` | Barrel: tokens + chrome + home + responsive |
 | `assets/css/main.css` | Barrel for non-home pages: tokens + chrome |
 | `assets/css/tools.css` | Tool page panels / forms / status |
+| `assets/css/pitch-graph.css` | Reusable pitch graph look (`--pg-*` from site tokens) |
 | `assets/css/app-landing.css` | `/app/` hero + tools hub iOS promo |
 | `assets/css/responsive.css` | Breakpoints for chrome + home |
 | `assets/css/chords.css` | Chord hub and the four chord pages |
@@ -24,6 +25,8 @@
 | `assets/js/musnote-voice-api.js` | STT/TTS client → FreeDubbing (`MusnoteVoiceCloud`) |
 | `assets/js/musnote-app-install.js` | TestFlight / Play URLs (`MUSNOTE_APP`) for `/app/` CTAs |
 | `assets/js/live-pitch-helpers.js` | Mic pitch + buffer range + pitched playback |
+| `assets/js/midi-read.js` | Read a `.mid` file into timed notes |
+| `assets/js/pitch-graph.js` | Reusable pitch graph (`MusnotePitchGraph.mount`) |
 | `assets/js/page-*.js` | One script per tool page |
 | `assets/js/language.js` | EN/RU/DE path switcher + `data-translate` |
 | `assets/js/chords-shared.js` plus `chords-patterns.js`, `chords-hops.js`, `chords-clock.js`, `chords-chart.js` | Chord pages |
@@ -42,7 +45,8 @@
 | `/tools/audio-to-text` | Song/speech → transcript |
 | `/tools/slow-pronunciation` | Text → slow TTS |
 | `/tools/find-my-octave` | Range + transpose preview |
-| `/tools/shadow-phrase` | Language shadowing + live pitch |
+| `/tools/pitch-detector` | Live pitch graph; drop MIDI or audio-to-MIDI and sing the notes |
+| `/tools/shadow-phrase` | Redirects to `/tools/pitch-detector` |
 | `/app/` | Mobile app landing + public TestFlight CTA (EN). RU/DE: `/ru/app/`, `/de/app/` |
 | `/piano` | Ear helper, linked from voice tools, not from the chord menu |
 

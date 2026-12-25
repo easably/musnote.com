@@ -1,0 +1,40 @@
+/* Reusable pitch graph look. Colors come from design tokens.
+ * Mount: <div class="musnote-pitch-graph"><canvas></canvas></div>
+ * A restyle of the site tokens restyles the graph; the JS only reads these vars.
+ */
+.musnote-pitch-graph {
+  --pg-paper: var(--mn-surface);
+  --pg-ink: var(--mn-ink);
+  --pg-muted: var(--mn-muted);
+  --pg-grid: var(--mn-surface-2);
+  --pg-grid-c: var(--mn-line);
+  --pg-voice: var(--mn-green-600);
+  --pg-future: var(--mn-surface-2);
+  --pg-future-line: var(--mn-key-line);
+  --pg-now: var(--mn-green-100);
+  --pg-now-line: var(--mn-green-600);
+  --pg-ok: var(--c-r-soft);
+  --pg-ok-line: var(--c-r);
+  --pg-near: var(--c-t-soft);
+  --pg-near-line: var(--c-t);
+  --pg-miss: #f8d4d2;
+  --pg-miss-line: var(--mn-danger);
+  --pg-none: var(--mn-surface-2);
+  --pg-none-line: var(--mn-key-line);
+  --pg-dot-ring: var(--mn-surface);
+  --pg-font: var(--mn-font-sans);
+
+  position: relative;
+  background: var(--pg-paper);
+  border-radius: var(--mn-radius-md);
+  overflow: hidden;
+  border: 1px solid var(--mn-line);
+  margin-bottom: 1rem;
+  height: clamp(260px, 58vw, 420px);
+}
+
+.musnote-pitch-graph canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

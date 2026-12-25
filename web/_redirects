@@ -11,3 +11,7 @@
 /de/chord-tutorial /de/chords/chart/ 301
 /de/chord-tutorial/ /de/chords/chart/ 301
 /de/chord-tutorial.html /de/chords/chart/ 301
+
+# Old shadow-phrase tool → Pitch detector
+/tools/shadow-phrase /tools/pitch-detector 301
+/tools/shadow-phrase/ /tools/pitch-detector 301

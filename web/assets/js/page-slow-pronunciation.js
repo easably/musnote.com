@@ -19,7 +19,7 @@
 
   function syncShadowLink() {
     const q = encodeURIComponent(phraseEl.value.trim().slice(0, 500));
-    linkShadow.href = `/tools/shadow-phrase?text=${q}`;
+    linkShadow.href = '/tools/pitch-detector';
   }
 
   speedEl.addEventListener('input', () => {

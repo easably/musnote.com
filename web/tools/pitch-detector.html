@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pitch Detector — Sing and See the Notes You Hit | MusNote</title>
+    <meta name="description" content="Free online pitch detector. Sing into the mic and watch your pitch on a note graph. Drop a MIDI file to sing along, or convert audio to MIDI and practise the melody.">
+    <meta name="keywords" content="pitch detector, online pitch detector, vocal pitch monitor, what note am I singing, sing on pitch, audio to MIDI">
+
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://musnote.com/tools/pitch-detector">
+    <meta property="og:title" content="Pitch Detector — Sing and See the Notes You Hit | MusNote">
+    <meta property="og:description" content="Sing and watch the graph. Drop MIDI or convert audio to MIDI, then see each note you hit.">
+    <meta property="og:image" content="https://musnote.com/apple-touch-icon.png">
+
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Pitch Detector | MusNote">
+    <meta name="twitter:description" content="Sing into the mic. See which notes you hit on the graph.">
+
+    <link rel="canonical" href="https://musnote.com/tools/pitch-detector">
+    <link rel="alternate" hreflang="en" href="https://musnote.com/tools/pitch-detector">
+    <link rel="alternate" hreflang="x-default" href="https://musnote.com/tools/pitch-detector">
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="stylesheet" href="/assets/css/main.css">
+    <link rel="stylesheet" href="/assets/css/responsive.css">
+    <link rel="stylesheet" href="/assets/css/chords.css">
+    <link rel="stylesheet" href="/assets/css/tools.css">
+    <link rel="stylesheet" href="/assets/css/pitch-graph.css?v=20261225e">
+</head>
+<body>
+    <header class="header">
+        <nav class="navbar">
+            <div class="container">
+                <div class="nav-brand">
+                    <a href="/" class="logo" aria-label="MusNote home">
+                        <img src="/assets/images/favicon.svg" alt="" width="28" height="28">
+                        <span class="logo-word">MusNote</span>
+                    </a>
+                </div>
+                <div class="nav-menu" id="nav-menu">
+                    <ul class="nav-list">
+                        <li class="nav-item"><a href="/" class="nav-link">Chords</a></li>
+                        <li class="nav-item"><a href="/chords/patterns/" class="nav-link">Patterns</a></li>
+                        <li class="nav-item"><a href="/chords/hops/" class="nav-link">Hops</a></li>
+                        <li class="nav-item"><a href="/chords/clock/" class="nav-link">Clock</a></li>
+                        <li class="nav-item"><a href="/chords/chart/" class="nav-link">Chart</a></li>
+                        <li class="nav-item"><a href="/tools/" class="nav-link active">Voice</a></li>
+                        <li class="nav-item"><a href="/app/" class="nav-link">App</a></li>
+                    </ul>
+                </div>
+                <div class="nav-actions">
+                    <a href="/tools/pitch-detector" class="btn btn-primary">Pitch detector</a>
+                    <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="main">
+        <section class="tool-hero">
+            <div class="container">
+                <p class="tool-breadcrumb"><a href="/">Home</a> / <a href="/tools/">Tools</a> / Pitch detector</p>
+                <h1>Pitch detector</h1>
+                <p class="lead"><strong>Sing, and watch the graph.</strong> Your voice draws a live line over the notes. Drop a MIDI file and the detector is ready: the melody sits on the graph, you sing, and you see at once which notes you hit.</p>
+            </div>
+        </section>
+
+        <section class="tool-section">
+            <div class="container">
+                <div class="tool-panel" id="pitch-panel">
+                    <h2>1. Graph</h2>
+                    <p class="hint">Start the mic and sing. The line is your pitch — it is not rounded to the nearest note. After MIDI or audio, bars are the target notes. Keep the line inside the bar.</p>
+                    <div class="musnote-pitch-graph">
+                        <canvas id="pitch-graph" width="960" height="360" aria-label="Live pitch graph"></canvas>
+                    </div>
+                    <div class="pitch-readout">
+                        <div class="pitch-stat"><div class="value" id="live-note">—</div><div class="label">Your note</div></div>
+                        <div class="pitch-stat"><div class="value" id="target-note">—</div><div class="label">Target</div></div>
+                        <div class="pitch-stat"><div class="value" id="hit-state">—</div><div class="label">Hit</div></div>
+                        <div class="pitch-stat"><div class="value" id="hit-score">—</div><div class="label">On pitch</div></div>
+                    </div>
+                    <div class="tool-actions">
+                        <button type="button" class="btn-tool" id="btn-mic-start">Start mic</button>
+                        <button type="button" class="btn-tool-secondary" id="btn-mic-stop" disabled>Stop mic</button>
+                        <button type="button" class="btn-tool" id="btn-play" disabled>Play melody</button>
+                        <button type="button" class="btn-tool-secondary" id="btn-stop-play" disabled>Stop</button>
+                    </div>
+                    <div class="notes-kb-wrap pitch-kb-wrap"><svg id="notes-kb" aria-label="Piano keyboard"></svg></div>
+                </div>
+
+                <div class="tool-panel tool-form">
+                    <h2>2. MIDI or audio → this detector</h2>
+                    <p class="hint">Drop a <strong>.mid</strong> file and the graph fills with those notes. Drop <strong>mp3 / wav / m4a</strong> and we convert the audio to MIDI, then you can download the MIDI and sing against the same graph.</p>
+                    <div class="pitch-drop" id="pitch-drop">
+                        <div class="notes-drop-title">Drop MIDI or audio here</div>
+                        <div class="notes-drop-or">or</div>
+                        <button type="button" class="btn-tool" id="btn-pick">Choose file</button>
+                        <input id="pitch-file" class="notes-file-input" type="file" accept=".mid,.midi,audio/midi,audio/*,.mp3,.wav,.m4a,.ogg,.flac,.webm,.aac" tabindex="-1">
+                        <div class="notes-drop-limits">MIDI, mp3, wav, m4a · up to 100 MB · free, no sign-up</div>
+                    </div>
+                    <p class="hint" id="pitch-file-name" hidden></p>
+                    <div class="tool-actions">
+                        <button type="button" class="btn-tool-secondary" id="btn-download-midi" disabled>Download MIDI</button>
+                        <button type="button" class="btn-tool-secondary" id="btn-clear" disabled>Clear melody</button>
+                    </div>
+                    <p class="hint" id="pitch-coming-later"><strong>Coming later:</strong> add the lyric text and the original audio on this page, and sing along together — words on screen, melody on the graph.</p>
+                    <div id="status" class="tool-status" role="status"></div>
+                </div>
+
+                <div class="seo-faq">
+                    <details open>
+                        <summary>What the graph shows</summary>
+                        <p>Time runs left to right. Height is the note name. Target bars come from MIDI; the bar height is the hit window (±50 cents), not loudness. Your voice is the live line. A gap is a breath or silence. A hit means the line stayed inside the bar.</p>
+                    </details>
+                    <details>
+                        <summary>Audio to MIDI on this page</summary>
+                        <p>An audio file is sent to the MusNote note service. You get MIDI back, the graph is loaded, and you can download the MIDI file. Best on a solo voice or a clear melody.</p>
+                    </details>
+                    <details>
+                        <summary>Coming later: text and audio together</summary>
+                        <p>Later you will be able to add the lyric text and the original audio on this same page, and sing along with both — words on screen, melody on the graph.</p>
+                    </details>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p class="footer-copyright"><a href="/tools/">All voice tools</a> · © 2026 MusNote</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/assets/js/site-chrome.js"></script>
+    <script src="/assets/js/chords-shared.js?v=20261120e"></script>
+    <script src="/assets/js/notes-export.js?v=20261120e"></script>
+    <script src="/assets/js/falling-notes.js?v=20261120g"></script>
+    <script src="/assets/js/midi-read.js?v=20261225a"></script>
+    <script src="/assets/js/live-pitch-helpers.js?v=20261225d"></script>
+    <script src="/assets/js/pitch-graph.js?v=20261225f"></script>
+    <script src="/assets/js/page-pitch-detector.js?v=20261225g"></script>
+<p class="site-legal wrap"><a href="/privacy/">Privacy policy</a></p>
+</body>
+</html>

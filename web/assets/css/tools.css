@@ -313,3 +313,55 @@
   color: var(--mn-muted);
   font-size: var(--mn-fs-sm);
 }
+
+@media (max-width: 640px) {
+  .pitch-readout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pitch-stat {
+    padding: 0.75rem;
+  }
+
+  .pitch-stat .value {
+    font-size: 1.3rem;
+  }
+}
+
+.pitch-kb-wrap {
+  margin-top: 1rem;
+}
+
+.pitch-drop {
+  border: 1.5px dashed var(--mn-green-200);
+  border-radius: var(--mn-radius-md);
+  padding: 1.4rem 1rem;
+  text-align: center;
+  background: var(--mn-green-50);
+}
+
+.pitch-drop.is-drag {
+  border-color: var(--mn-green-600);
+  background: var(--mn-surface);
+}
+
+.pitch-drop .notes-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+
+.pitch-drop .notes-drop-title {
+  font-weight: 700;
+  color: var(--mn-ink);
+  margin-bottom: 0.35rem;
+}
+
+.pitch-drop .notes-drop-or,
+.pitch-drop .notes-drop-limits {
+  color: var(--mn-muted);
+  font-size: var(--mn-fs-sm);
+  margin: 0.4rem 0;
+}
