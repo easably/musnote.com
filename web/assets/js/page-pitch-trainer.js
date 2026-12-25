@@ -8,7 +8,7 @@
   const statusEl = document.getElementById('status');
   const fileNameEl = document.getElementById('pitch-file-name');
   const sessionEl = document.getElementById('session-label');
-  const scoreEl = document.getElementById('session-score');
+  const resultEl = document.getElementById('session-result');
   const btnListen = document.getElementById('btn-listen');
   const btnSing = document.getElementById('btn-sing');
   const btnStop = document.getElementById('btn-stop');
@@ -18,7 +18,7 @@
   const btnPractice = document.getElementById('btn-practice');
   const accuracyInputs = document.querySelectorAll('input[name="accuracy"]');
   const lengthInputs = document.querySelectorAll('input[name="length"]');
-  if (!canvas || !drop || !input || !sessionEl || !scoreEl || !window.MusnotePitchGraph || !window.MusnotePitchTrainer) return;
+  if (!canvas || !drop || !input || !sessionEl || !resultEl || !window.MusnotePitchGraph || !window.MusnotePitchTrainer) return;
 
   const host = location.hostname;
   const local = host === 'localhost' || host === '127.0.0.1';
@@ -93,10 +93,10 @@
     else sessionEl.textContent = 'Phrase ' + (phrase + 1) + ' of ' + phrases.length;
   }
 
-  function clearScore() {
-    scoreEl.hidden = true;
-    scoreEl.textContent = '';
-    scoreEl.removeAttribute('aria-label');
+  function clearResult() {
+    resultEl.hidden = true;
+    resultEl.textContent = '';
+    resultEl.classList.remove('is-short');
   }
 
   function loadNotes(list, name) {
@@ -113,7 +113,7 @@
     fileBase = name || 'melody';
     voiceFrames = [];
     noteStates = {};
-    clearScore();
+    clearResult();
     fileNameEl.hidden = !notes.length;
     fileNameEl.textContent = notes.length ? (fileBase + ' · ' + notes.length + ' notes') : '';
     graph.resetRange();
@@ -184,7 +184,7 @@
     originWall = performance.now();
     voiceFrames = [];
     noteStates = {};
-    clearScore();
+    clearResult();
     graph.resetRange();
     try {
       if (nextMode === 'sing') await startMic();
@@ -200,15 +200,14 @@
   }
 
   function showResult(result) {
-    scoreEl.hidden = false;
+    resultEl.hidden = false;
     if (!result.enough) {
-      scoreEl.textContent = 'Not enough singing';
-      scoreEl.setAttribute('aria-label', 'Not enough singing in this ' + sessionNoun());
+      resultEl.textContent = 'Not enough singing';
+      resultEl.classList.add('is-short');
       return;
     }
-    const pct = Math.round(result.hitFraction * 100);
-    scoreEl.textContent = pct + '% on pitch';
-    scoreEl.setAttribute('aria-label', pct + '% on pitch');
+    resultEl.classList.remove('is-short');
+    resultEl.textContent = Math.round(result.hitFraction * 100) + '% on pitch';
   }
 
   function finishSing() {
@@ -325,7 +324,7 @@
     if (phrase > 0) {
       phrase -= 1;
       noteStates = {};
-      clearScore();
+      clearResult();
       setButtons();
     }
   });
@@ -333,7 +332,7 @@
     if (phrase < phrases.length - 1) {
       phrase += 1;
       noteStates = {};
-      clearScore();
+      clearResult();
       setButtons();
     }
   });
@@ -344,7 +343,7 @@
       stopSession(true);
       wholeSong = el.value === 'whole';
       noteStates = {};
-      clearScore();
+      clearResult();
       setButtons();
       setStatus('ok', wholeSong ? 'Whole song — Listen, then Sing.' : 'By phrase — Listen, then Sing.');
     });
@@ -355,7 +354,7 @@
       tolCents = Number(el.value) || 100;
       graph.setTolerance(tolCents);
       noteStates = {};
-      clearScore();
+      clearResult();
     });
   });
 

@@ -414,14 +414,19 @@
   color: var(--mn-ink);
 }
 
-.trainer-score {
+.trainer-result {
   margin: 0;
   font-weight: 700;
   font-size: 1.25rem;
   color: var(--mn-green-700);
 }
 
-.trainer-score[hidden] {
+.trainer-result.is-short {
+  font-size: 1rem;
+  color: var(--mn-muted);
+}
+
+.trainer-result[hidden] {
   display: none;
 }
 
