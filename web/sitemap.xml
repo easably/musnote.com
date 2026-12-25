@@ -23,7 +23,7 @@
 
   <url>
     <loc>https://musnote.com/app/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.92</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://musnote.com/app/"/>
@@ -34,7 +34,7 @@
 
   <url>
     <loc>https://musnote.com/ru/app/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://musnote.com/app/"/>
@@ -44,7 +44,7 @@
 
   <url>
     <loc>https://musnote.com/de/app/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://musnote.com/app/"/>
@@ -54,7 +54,7 @@
 
   <url>
     <loc>https://musnote.com/tools/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
@@ -75,7 +75,7 @@
 
   <url>
     <loc>https://musnote.com/tools/find-my-octave</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
@@ -96,7 +96,7 @@
 
   <url>
     <loc>https://musnote.com/piano</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://musnote.com/piano"/>
@@ -162,7 +162,7 @@
 
   <url>
     <loc>https://musnote.com/ru/piano</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -188,7 +188,7 @@
 
   <url>
     <loc>https://musnote.com/de/piano</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -629,7 +629,7 @@
 
   <url>
     <loc>https://musnote.com/privacy/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>

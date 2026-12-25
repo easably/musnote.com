@@ -15,14 +15,14 @@ class LanguageManager {
     getCurrentLanguage() {
         // Check URL path first
         const path = window.location.pathname;
-        if (path.startsWith('/ru/')) return 'ru';
-        if (path.startsWith('/de/')) return 'de';
+        if (path.startsWith('/ru/') || path === '/ru') return 'ru';
+        if (path.startsWith('/de/') || path === '/de') return 'de';
         return 'en';
     }
 
     async loadTranslations() {
         try {
-            const response = await fetch('/assets/translations/translations.json');
+            const response = await fetch('/assets/translations/translations.json?v=20261225a');
             this.translations = await response.json();
         } catch (error) {
             console.error('Failed to load translations:', error);
@@ -46,11 +46,11 @@ class LanguageManager {
                     'features.articles.description': 'Read comprehensive articles about music theory and piano techniques.',
                     'articles.recent': 'Recent Articles',
                     'articles.view_all': 'View All Articles',
-                    'footer.about': 'About MusNote',
+                    'footer.about': 'MusNote',
                     'footer.description': 'Your comprehensive platform for learning music theory and piano.',
                     'footer.links': 'Quick Links',
                     'footer.languages': 'Languages',
-                    'footer.copyright': '© 2024 MusNote. All rights reserved.'
+                    'footer.copyright': '© 2026 MusNote. All rights reserved.'
                 },
                 ru: {
                     'nav.home': 'Главная',
@@ -70,11 +70,11 @@ class LanguageManager {
                     'features.articles.description': 'Читайте подробные статьи о теории музыки и техниках игры на пианино.',
                     'articles.recent': 'Последние статьи',
                     'articles.view_all': 'Все статьи',
-                    'footer.about': 'О MusNote',
+                    'footer.about': 'MusNote',
                     'footer.description': 'Ваша комплексная платформа для изучения теории музыки и пианино.',
                     'footer.links': 'Быстрые ссылки',
                     'footer.languages': 'Языки',
-                    'footer.copyright': '© 2024 MusNote. Все права защищены.'
+                    'footer.copyright': '© 2026 MusNote. Все права защищены.'
                 },
                 de: {
                     'nav.home': 'Startseite',
@@ -94,11 +94,11 @@ class LanguageManager {
                     'features.articles.description': 'Lesen Sie umfassende Artikel über Musiktheorie und Klaviertechniken.',
                     'articles.recent': 'Neueste Artikel',
                     'articles.view_all': 'Alle Artikel anzeigen',
-                    'footer.about': 'Über MusNote',
+                    'footer.about': 'MusNote',
                     'footer.description': 'Ihre umfassende Plattform zum Lernen von Musiktheorie und Klavier.',
                     'footer.links': 'Schnelle Links',
                     'footer.languages': 'Sprachen',
-                    'footer.copyright': '© 2024 MusNote. Alle Rechte vorbehalten.'
+                    'footer.copyright': '© 2026 MusNote. Alle Rechte vorbehalten.'
                 }
             };
         }
@@ -115,25 +115,38 @@ class LanguageManager {
     }
 
     switchLanguage(language) {
-        const currentPath = window.location.pathname;
-        let newPath = currentPath;
-        
-        // Remove existing language prefix
-        newPath = newPath.replace(/^\/ru\//, '/');
-        newPath = newPath.replace(/^\/de\//, '/');
-        
-        // Add new language prefix if not English
+        if (window.MusnoteLocale && window.MusnoteLocale.remember) {
+            window.MusnoteLocale.remember(language);
+        }
+        if (window.MusnoteLocale && window.MusnoteLocale.hrefFor) {
+            window.location.href = window.MusnoteLocale.hrefFor(
+                language,
+                window.location.pathname,
+                window.location.search,
+                window.location.hash
+            );
+            return;
+        }
+
+        const live = {
+            en: 1, ru: 1, de: 1, pl: 1, es: 1, pt: 1,
+            ja: 1, ko: 1, 'zh-tw': 1, 'zh-cn': 1, vi: 1
+        };
+        const deep = { en: 1, ru: 1, de: 1 };
+        if (!live[language]) return;
+
+        let path = window.location.pathname.replace(
+            /^\/(ru|de|pl|es|pt|ja|ko|zh-tw|zh-cn|vi)(?=\/|$)/,
+            ''
+        ) || '/';
+        if (path.charAt(0) !== '/') path = '/' + path;
+        if (!deep[language] && /^\/(chords|piano|app)(\/|$)/.test(path)) {
+            path = '/';
+        }
         if (language !== 'en') {
-            newPath = `/${language}${newPath}`;
+            path = '/' + language + (path === '/' ? '/' : path);
         }
-        
-        // Ensure path starts with /
-        if (!newPath.startsWith('/')) {
-            newPath = '/' + newPath;
-        }
-        
-        // Update URL
-        window.location.href = newPath;
+        window.location.href = path + window.location.search + window.location.hash;
     }
 
     applyTranslations() {

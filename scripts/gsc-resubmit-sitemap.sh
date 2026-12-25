@@ -19,6 +19,13 @@ REFRESH_TOKEN="$(python3 -c "import json; print(json.load(open('$GSC_JSON'))['re
 URLS=(
   "https://musnote.com/"
   "https://musnote.com/song-to-notes/"
+  "https://musnote.com/tools/"
+  "https://musnote.com/tools/pitch-trainer"
+  "https://musnote.com/tools/pitch-detector"
+  "https://musnote.com/tools/find-my-octave"
+  "https://musnote.com/app/"
+  "https://musnote.com/piano"
+  "https://musnote.com/privacy/"
   "https://musnote.com/ru/"
   "https://musnote.com/de/"
   "https://musnote.com/pl/"
