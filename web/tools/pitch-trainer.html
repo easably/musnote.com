@@ -26,7 +26,7 @@
     <link rel="stylesheet" href="/assets/css/main.css">
     <link rel="stylesheet" href="/assets/css/responsive.css">
     <link rel="stylesheet" href="/assets/css/chords.css">
-    <link rel="stylesheet" href="/assets/css/tools.css?v=20261225c">
+    <link rel="stylesheet" href="/assets/css/tools.css?v=20261225d">
     <link rel="stylesheet" href="/assets/css/pitch-graph.css?v=20261225e">
 
 </head>
@@ -74,7 +74,10 @@
                     <h2>1. Hit the notes</h2>
                     <p class="hint">Listen plays the target tones. Sing starts the mic and scores the whole song, or one phrase. Easy is ±100 cents; Strict is ±50 cents. To see only your own note, open the <a href="/tools/pitch-detector">pitch detector</a>.</p>
                     <div class="trainer-toolbar">
-                        <p class="trainer-session" id="session-label">Whole song</p>
+                        <div class="trainer-session-row">
+                            <p class="trainer-session" id="session-label">Whole song</p>
+                            <p class="trainer-score" id="session-score" hidden></p>
+                        </div>
                         <div class="trainer-choice" role="radiogroup" aria-label="Accuracy">
                             <label><input type="radio" name="accuracy" value="100" checked> Easy ±100¢</label>
                             <label><input type="radio" name="accuracy" value="50"> Strict ±50¢</label>
@@ -82,12 +85,6 @@
                     </div>
                     <div class="musnote-pitch-graph">
                         <canvas id="pitch-graph" width="960" height="360" aria-label="Singing pitch trainer graph"></canvas>
-                    </div>
-                    <div class="pitch-readout">
-                        <div class="pitch-stat"><div class="value" id="live-note">—</div><div class="label">Your note</div></div>
-                        <div class="pitch-stat"><div class="value" id="target-note">—</div><div class="label">Target</div></div>
-                        <div class="pitch-stat"><div class="value" id="hit-state">—</div><div class="label">Hit</div></div>
-                        <div class="pitch-stat"><div class="value" id="hit-score">—</div><div class="label">On pitch</div></div>
                     </div>
                     <div class="trainer-controls">
                         <div class="trainer-play">
@@ -104,7 +101,6 @@
                             <button type="button" class="btn-tool-secondary" id="btn-next" hidden>Next phrase</button>
                         </div>
                     </div>
-                    <div id="trainer-result" class="trainer-result" hidden></div>
                 </div>
 
                 <div class="tool-panel tool-form">
@@ -131,7 +127,7 @@
                     </details>
                     <details>
                         <summary>How a hit is counted</summary>
-                        <p>Each bar is a target note. The bar height is the hit window, not loudness. After you sing, green means you stayed on the note, yellow means close, red means off, grey means you did not sing that note. By phrase scores one stretch at a time. Whole song scores the melody from the first note to the last.</p>
+                        <p>Each bar is a target note. The bar height is the hit window, not loudness. After you sing, the percent next to the phrase or song is how much of the take stayed inside the bars. Green means you stayed on the note, yellow means close, red means off, grey means you did not sing that note. By phrase scores one stretch at a time. Whole song scores the melody from the first note to the last.</p>
                     </details>
                     <details>
                         <summary>MIDI or audio</summary>
@@ -155,7 +151,7 @@
     <script src="/assets/js/live-pitch-helpers.js?v=20261225d"></script>
     <script src="/assets/js/pitch-graph.js?v=20261225g"></script>
     <script src="/assets/js/pitch-trainer-core.js?v=20261225d"></script>
-    <script src="/assets/js/page-pitch-trainer.js?v=20261225h"></script>
+    <script src="/assets/js/page-pitch-trainer.js?v=20261225i"></script>
 <p class="site-legal wrap"><a href="/privacy/">Privacy policy</a></p>
 </body>
 </html>

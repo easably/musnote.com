@@ -6,13 +6,9 @@
   const drop = document.getElementById('pitch-drop');
   const input = document.getElementById('pitch-file');
   const statusEl = document.getElementById('status');
-  const liveNoteEl = document.getElementById('live-note');
-  const targetNoteEl = document.getElementById('target-note');
-  const hitStateEl = document.getElementById('hit-state');
-  const hitScoreEl = document.getElementById('hit-score');
   const fileNameEl = document.getElementById('pitch-file-name');
   const sessionEl = document.getElementById('session-label');
-  const resultEl = document.getElementById('trainer-result');
+  const scoreEl = document.getElementById('session-score');
   const btnListen = document.getElementById('btn-listen');
   const btnSing = document.getElementById('btn-sing');
   const btnStop = document.getElementById('btn-stop');
@@ -22,7 +18,7 @@
   const btnPractice = document.getElementById('btn-practice');
   const accuracyInputs = document.querySelectorAll('input[name="accuracy"]');
   const lengthInputs = document.querySelectorAll('input[name="length"]');
-  if (!canvas || !drop || !input || !sessionEl || !window.MusnotePitchGraph || !window.MusnotePitchTrainer) return;
+  if (!canvas || !drop || !input || !sessionEl || !scoreEl || !window.MusnotePitchGraph || !window.MusnotePitchTrainer) return;
 
   const host = location.hostname;
   const local = host === 'localhost' || host === '127.0.0.1';
@@ -49,8 +45,6 @@
   let wholeSong = true;
   let fileBase = 'practice';
   let monitor = null;
-  let sungMidi = null;
-  let sungLabel = '—';
   let voiceFrames = [];
   let noteStates = {};
   let mode = null;
@@ -60,7 +54,6 @@
   let oscillators = [];
   let audioCtx = null;
   let dragDepth = 0;
-  let lastResult = null;
 
   function setStatus(kind, message) {
     if (!message) {
@@ -70,11 +63,6 @@
     }
     statusEl.className = 'tool-status is-visible ' + kind;
     statusEl.textContent = message;
-  }
-
-  function midiName(midi) {
-    if (midi == null || !window.MusnotePitch) return '—';
-    return MusnotePitch.midiToNoteName(midi).label;
   }
 
   function sessionSpan() {
@@ -105,6 +93,12 @@
     else sessionEl.textContent = 'Phrase ' + (phrase + 1) + ' of ' + phrases.length;
   }
 
+  function clearScore() {
+    scoreEl.hidden = true;
+    scoreEl.textContent = '';
+    scoreEl.removeAttribute('aria-label');
+  }
+
   function loadNotes(list, name) {
     stopSession(true);
     notes = (list || []).map((n, i) => ({
@@ -119,8 +113,7 @@
     fileBase = name || 'melody';
     voiceFrames = [];
     noteStates = {};
-    lastResult = null;
-    resultEl.hidden = true;
+    clearScore();
     fileNameEl.hidden = !notes.length;
     fileNameEl.textContent = notes.length ? (fileBase + ' · ' + notes.length + ' notes') : '';
     graph.resetRange();
@@ -166,13 +159,9 @@
     monitor = new MusnotePitch.LivePitchMonitor((frame) => {
       const tNow = now();
       if (!frame || frame.midi == null) {
-        sungMidi = null;
-        sungLabel = '—';
         if (mode === 'sing') voiceFrames.push({ time: tNow, midi: null, conf: frame && frame.conf != null ? frame.conf : 0 });
         return;
       }
-      sungMidi = frame.midi;
-      sungLabel = frame.note ? frame.note.label : midiName(frame.midi);
       if (mode === 'sing') {
         voiceFrames.push({ time: tNow, midi: frame.midi, conf: frame.conf == null ? 1 : frame.conf });
       }
@@ -183,8 +172,6 @@
   function stopMic() {
     if (monitor) monitor.stop();
     monitor = null;
-    sungMidi = null;
-    sungLabel = '—';
   }
 
   async function startSession(nextMode) {
@@ -197,8 +184,7 @@
     originWall = performance.now();
     voiceFrames = [];
     noteStates = {};
-    lastResult = null;
-    resultEl.hidden = true;
+    clearScore();
     graph.resetRange();
     try {
       if (nextMode === 'sing') await startMic();
@@ -214,14 +200,14 @@
   }
 
   function showResult(result) {
-    lastResult = result;
-    resultEl.hidden = false;
     if (!result.enough) {
-      resultEl.innerHTML = '<p class="trainer-score-lead">Not enough singing in this ' + sessionNoun() + '. Sing more of the notes, then try again.</p>';
+      clearScore();
       return;
     }
     const pct = Math.round(result.hitFraction * 100);
-    resultEl.innerHTML = '<p class="trainer-score-lead"><strong>' + pct + '%</strong> of the ' + sessionNoun() + ' stayed within ±' + tolCents + ' cents of the note.</p>';
+    scoreEl.hidden = false;
+    scoreEl.textContent = pct + '%';
+    scoreEl.setAttribute('aria-label', pct + '% on pitch');
   }
 
   function finishSing() {
@@ -235,7 +221,6 @@
     });
     noteStates = states;
     showResult(result);
-    hitScoreEl.textContent = result.enough ? Math.round(result.hitFraction * 100) + '%' : '—';
     if (result.enough) {
       setStatus('ok', (wholeSong ? 'Song' : 'Phrase') + ' scored. Listen again or Sing once more.');
     } else {
@@ -253,23 +238,6 @@
     if (!silent && was === 'listen') setStatus('ok', 'Now Sing the same ' + sessionNoun() + '.');
   }
 
-  function renderHud() {
-    const t = now();
-    const target = Core.targetAt(notes, t);
-    liveNoteEl.textContent = sungLabel;
-    targetNoteEl.textContent = target ? midiName(target.midi) : '—';
-    if (mode !== 'sing' || sungMidi == null) {
-      hitStateEl.textContent = mode === 'listen' ? 'Listen' : '—';
-    } else if (!target) {
-      hitStateEl.textContent = 'Rest';
-    } else if (Math.abs(sungMidi - target.midi) * 100 <= tolCents) {
-      hitStateEl.textContent = 'Hit';
-    } else {
-      hitStateEl.textContent = sungMidi > target.midi ? 'High' : 'Low';
-    }
-    if (!lastResult) hitScoreEl.textContent = '—';
-  }
-
   function tick() {
     const t = now();
     const [, b] = sessionSpan();
@@ -280,7 +248,6 @@
       noteStates,
       playhead: t,
     });
-    renderHud();
     raf = requestAnimationFrame(tick);
   }
 
@@ -357,8 +324,7 @@
     if (phrase > 0) {
       phrase -= 1;
       noteStates = {};
-      lastResult = null;
-      resultEl.hidden = true;
+      clearScore();
       setButtons();
     }
   });
@@ -366,8 +332,7 @@
     if (phrase < phrases.length - 1) {
       phrase += 1;
       noteStates = {};
-      lastResult = null;
-      resultEl.hidden = true;
+      clearScore();
       setButtons();
     }
   });
@@ -378,8 +343,7 @@
       stopSession(true);
       wholeSong = el.value === 'whole';
       noteStates = {};
-      lastResult = null;
-      resultEl.hidden = true;
+      clearScore();
       setButtons();
       setStatus('ok', wholeSong ? 'Whole song — Listen, then Sing.' : 'By phrase — Listen, then Sing.');
     });
@@ -389,6 +353,8 @@
       if (!el.checked) return;
       tolCents = Number(el.value) || 100;
       graph.setTolerance(tolCents);
+      noteStates = {};
+      clearScore();
     });
   });
 
