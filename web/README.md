@@ -1,256 +1,111 @@
-# MusNote - Multilingual Music Learning Platform
+# MusNote website
 
-A responsive, SEO-optimized website for learning music theory and piano with support for multiple languages (English, Russian, German).
+MusNote is a static site for **musical notes**: singing, piano, and other music practice. A person uploads audio or MIDI, sees notes, plays them, or sings against a target.
 
-## 🌟 Features
+Live site: [https://musnote.com](https://musnote.com)
 
-- **Multilingual Support**: English (default), Russian, German
-- **Responsive Design**: Mobile-first approach with adaptive layouts
-- **SEO Optimized**: Meta tags, structured data, sitemap, robots.txt
-- **Performance Optimized**: Lazy loading, compression, caching
-- **Accessibility**: ARIA labels, keyboard navigation, focus management
-- **Markdown Articles**: Easy content management with multilingual articles
+This folder (`web/`) is what Cloudflare Pages publishes. Pretty URLs have no `.html` (`/piano`, `/tools/pitch-trainer`).
 
-## 📁 Project Structure
+## What a visitor can do
+
+| Path | Job |
+|------|-----|
+| `/` | Upload a song clip, see notes on the keys, download MIDI or a letter-note sheet |
+| `/song-to-notes/` | Same notes panel, song-focused landing |
+| `/chords/patterns/` | Chord key patterns (CFG / iDEA) and a practice trainer |
+| `/chords/hops/` | Build a chord as hops |
+| `/chords/clock/` | Twelve chords on a clock |
+| `/chords/chart/` | Pick a chord name, see the keys, play it |
+| `/piano` | Click keys and hear notes (ear helper) |
+| `/tools/` | Voice tools hub |
+| `/tools/pitch-detector` | Sing and see the live note |
+| `/tools/pitch-trainer` | Listen to a melody, sing it, see which notes you hit |
+| `/tools/find-my-octave` | Measure vocal range and preview a shifted clip |
+| `/tools/audio-to-text` | Speech or song → transcript |
+| `/tools/slow-pronunciation` | Phrase → slow clear speech |
+| `/app/` | iOS app landing and TestFlight link |
+| `/privacy/` | Privacy policy |
+
+Old `/chord-tutorial` and `/tools/shadow-phrase` redirect. Unknown URLs get `404.html`.
+
+## Languages
+
+Home and song-to-notes exist in: EN, RU, DE, PL, ES, PT, JA, KO, ZH-TW, ZH-CN, VI.
+
+Chord pages and `/piano` stay on EN / RU / DE. Other languages on those paths go to that locale home.
+
+Voice tools (`/tools/…`) are English-only.
+
+`locale-by-country.js` may send a first visit on an English path to a locale home. A URL that already has `/ru/`, `/de/`, … is never redirected. Search bots are skipped.
+
+## Layout
 
 ```
 web/
-├── index.html                 # English homepage
-├── ru/
-│   └── index.html            # Russian homepage
-├── de/
-│   └── index.html            # German homepage
-├── assets/
-│   ├── css/
-│   │   ├── main.css          # Main styles
-│   │   └── responsive.css     # Responsive styles
-│   ├── js/
-│   │   ├── main.js           # Main application logic
-│   │   └── language.js       # Language management
-│   ├── images/               # Images and icons
-│   ├── fonts/                # Web fonts
-│   ├── translations/
-│   │   └── translations.json # Translation strings
-│   └── data/
-│       └── articles.json     # Articles metadata
-├── content/
-│   └── articles/
-│       ├── en/               # English articles (Markdown)
-│       ├── ru/               # Russian articles (Markdown)
-│       └── de/               # German articles (Markdown)
-├── sitemap.xml               # SEO sitemap
-├── robots.txt               # Search engine directives
-└── .htaccess                # Apache configuration
+├── index.html                 Home: audio → notes
+├── song-to-notes/             Song → notes
+├── chords/                    Patterns, hops, clock, chart
+├── tools/                     Voice tools (English)
+├── piano.html                 Ear-helper piano
+├── app/                       iOS landing
+├── privacy/
+├── ru/ de/ pl/ …              Locale copies of home / song / some app pages
+├── assets/css/                Tokens, chrome, page styles
+├── assets/js/                 One script per page, plus shared helpers
+├── sitemap.xml
+├── robots.txt
+├── _redirects                 Cloudflare Pages redirects
+├── _headers                   Cache and security headers
+└── 404.html
 ```
 
-## 🚀 Getting Started
+Shared JS worth knowing:
 
-### Prerequisites
-- Web server (Apache, Nginx, or any static file server)
-- Modern web browser
+| File | Purpose |
+|------|---------|
+| `assets/js/page-audio-to-piano-notes.js` | Home / song notes panel |
+| `assets/js/notes-export.js` | MIDI and letter-note sheet |
+| `assets/js/falling-notes.js` | Notes on the keys |
+| `assets/js/midi-read.js` | Read a `.mid` file |
+| `assets/js/pitch-graph.js` | Live pitch graph |
+| `assets/js/pitch-trainer-core.js` | Phrase split and hit scoring |
+| `assets/js/live-pitch-helpers.js` | Mic pitch |
+| `assets/js/musnote-voice-api.js` | Speech-to-text / text-to-speech client |
+| `assets/js/site-chrome.js` | Mobile nav |
+| `assets/js/locale-by-country.js` | Locale paths and first-visit language |
 
-### Installation
+Page map with more file notes: [`plans/web-folder-map.md`](../plans/web-folder-map.md).
 
-1. **Clone or download the project**
-   ```bash
-   git clone <repository-url>
-   cd musnote.com/web
-   ```
+## Local preview
 
-2. **Configure your web server**
-   - Point your web server to the `web/` directory
-   - Ensure `.htaccess` is supported (for Apache)
-   - Configure SSL certificate for HTTPS
+From the repo root:
 
-3. **Customize content**
-   - Update translations in `assets/translations/translations.json`
-   - Add your articles in `content/articles/[lang]/`
-   - Replace placeholder images in `assets/images/`
-
-## 🌐 Language Support
-
-### URL Structure
-- English (default): `https://musnote.com/`
-- Russian: `https://musnote.com/ru/`
-- German: `https://musnote.com/de/`
-
-### Adding New Languages
-
-1. **Create language directory**
-   ```bash
-   mkdir -p web/[lang]/
-   ```
-
-2. **Add language homepage**
-   - Copy `index.html` to `[lang]/index.html`
-   - Update `lang` attribute and content
-   - Add language to selector
-
-3. **Update translations**
-   - Add language to `translations.json`
-   - Update `language.js` language detection
-
-4. **Update SEO files**
-   - Add to `sitemap.xml`
-   - Update `robots.txt` if needed
-
-## 📝 Content Management
-
-### Adding Articles
-
-1. **Create Markdown file**
-   ```bash
-   touch content/articles/[lang]/article-slug.md
-   ```
-
-2. **Add frontmatter**
-   ```yaml
-   ---
-   title: "Article Title"
-   excerpt: "Brief description"
-   date: "2024-01-15"
-   category: "Category"
-   image: "/assets/images/articles/image.jpg"
-   lang: "en"
-   slug: "article-slug"
-   ---
-   ```
-
-3. **Update articles.json**
-   - Add article metadata to `assets/data/articles.json`
-   - Include all language versions
-
-### Article Structure
-- **Frontmatter**: YAML metadata
-- **Content**: Markdown format
-- **Images**: Store in `assets/images/articles/`
-- **Multilingual**: Create separate files for each language
-
-## 🎨 Customization
-
-### Styling
-- **Main styles**: `assets/css/main.css`
-- **Responsive**: `assets/css/responsive.css`
-- **Variables**: CSS custom properties for easy theming
-
-### JavaScript
-- **Main app**: `assets/js/main.js`
-- **Language**: `assets/js/language.js`
-- **Modular**: Easy to extend and customize
-
-### SEO
-- **Meta tags**: Automatic generation based on language
-- **Structured data**: JSON-LD for rich snippets
-- **Sitemap**: Auto-generated multilingual sitemap
-- **Robots**: Search engine directives
-
-## 🔧 Configuration
-
-### Apache (.htaccess)
-- **HTTPS redirect**: Automatic SSL enforcement
-- **Language detection**: Browser language detection
-- **Caching**: Optimized cache headers
-- **Compression**: Gzip compression enabled
-- **Security**: Security headers included
-
-### Performance
-- **Lazy loading**: Images load on demand
-- **Preloading**: Critical resources preloaded
-- **Compression**: Gzip compression
-- **Caching**: Browser and server caching
-
-## 📱 Responsive Design
-
-### Breakpoints
-- **Mobile**: < 768px
-- **Tablet**: 768px - 1199px
-- **Desktop**: ≥ 1200px
-
-### Features
-- **Mobile menu**: Hamburger navigation
-- **Touch friendly**: Large touch targets
-- **Optimized images**: Responsive images
-- **Fast loading**: Optimized for mobile
-
-## ♿ Accessibility
-
-### Features
-- **ARIA labels**: Screen reader support
-- **Keyboard navigation**: Full keyboard support
-- **Focus management**: Visible focus indicators
-- **Color contrast**: WCAG compliant colors
-- **Semantic HTML**: Proper heading structure
-
-## 🔍 SEO Features
-
-### Technical SEO
-- **Meta tags**: Title, description, keywords
-- **Open Graph**: Social media sharing
-- **Twitter Cards**: Twitter sharing
-- **Canonical URLs**: Duplicate content prevention
-- **Hreflang**: Language targeting
-- **Structured data**: Rich snippets
-
-### Content SEO
-- **Semantic HTML**: Proper heading hierarchy
-- **Alt text**: Image descriptions
-- **Internal linking**: Related content links
-- **URL structure**: Clean, descriptive URLs
-
-## 🚀 Deployment
-
-Primary: **Cloudflare Pages** via GitHub Actions (see root `DEPLOYMENT.md`).
-
-Secret: `CLOUDFLARE_API_TOKEN` · Variables: `CLOUDFLARE_ACCOUNT_ID`, optional `CLOUDFLARE_PAGES_PROJECT`.
-
-## 📊 Analytics
-
-### Google Analytics
-- Add tracking code to `index.html`
-- Configure goals and events
-- Monitor multilingual traffic
-
-### Search Console
-- Submit sitemap: `https://musnote.com/sitemap.xml`
-- Monitor search performance
-- Track international targeting
-
-## 🛠️ Development
-
-### Local Development
 ```bash
-# Using Python
-python -m http.server 8000
-
-# Using Node.js
-npx serve .
-
-# Using PHP
-php -S localhost:8000
+python3 -m http.server -d web 8080
 ```
 
-### Testing
-- **Cross-browser**: Test in multiple browsers
-- **Mobile**: Test on real devices
-- **Accessibility**: Use screen readers
-- **Performance**: Use Lighthouse
+Open `http://127.0.0.1:8080/`. The Python server does not apply Cloudflare pretty URLs or `_redirects`, so use file paths such as `/piano.html` and `/tools/pitch-trainer.html`. Production uses `/piano` and `/tools/pitch-trainer`.
 
-## 📄 License
+JS checks:
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+```bash
+node web/assets/js/pitch-trainer-core.test.js
+node web/assets/js/midi-read.test.js
+node web/assets/js/pitch-graph.test.js
+```
 
-## 🤝 Contributing
+## Deploy
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test thoroughly
-5. Submit a pull request
+Push to `main`. GitHub Actions runs `.github/workflows/deploy-cloudflare-pages.yml` and publishes `web/` to the Pages project `musnote`.
 
-## 📞 Support
+Details: [`DEPLOYMENT.md`](../DEPLOYMENT.md).
 
-For questions or support, please open an issue in the repository.
+After a JS or CSS change, bump the `?v=` query on the HTML tags that load that file. Live `/assets/` responses are often cached longer than `_headers` asks.
 
----
+## Notes service
 
-**MusNote** - Learn music theory with confidence! 🎵
+Audio → notes on the home and song pages calls the MusNote note API (`api.musnote.com`). The browser pitch tools (detector, trainer, octave) measure pitch locally.
+
+## Leftover files
+
+`content/articles/` and `assets/data/articles.json` are unused by live pages. They belong to an earlier piano-lesson draft.

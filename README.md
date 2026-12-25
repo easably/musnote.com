@@ -1,14 +1,17 @@
-# Musnote
+# MusNote
 
-Learn piano notes and music notation for beginners — website + Flutter vocal pitch monitor.
+Musical notes for singing, piano, and other music practice. Website plus a Flutter pitch app.
 
 ## Repository layout
 
 | Path | Purpose |
 |------|---------|
-| `web/` | Static multilingual marketing / learning site (EN, RU, DE) |
-| `vocal_note_monitor/` | Flutter app: real-time vocal pitch graph and tuner |
-| `plans/` | Product / architecture notes |
+| `web/` | Static site at [musnote.com](https://musnote.com) |
+| `vocal_note_monitor/` | Flutter app: live vocal pitch graph |
+| `api/` | Notes service used by the website |
+| `plans/` | Product and architecture notes |
+
+Site pages and local preview: [`web/README.md`](./web/README.md).
 
 ## Website deploy (Cloudflare Pages)
 
@@ -33,20 +36,4 @@ flutter pub get
 flutter run
 ```
 
-See [vocal_note_monitor/README.md](./vocal_note_monitor/README.md) and chord/harmony ideas in [plans/flutter-chord-harmony.md](./plans/flutter-chord-harmony.md).
-
----
-
-**Learn Piano Notes Easy - Musnote: Beginner Music Notation Made Simple**
-
-Musnote solves the two biggest problems when learning piano notes for beginners. Learn to read music notation easily with our innovative approach designed for complete beginners learning piano from scratch.
-
-**Problem #1: Fixed Piano Keyboard - No More Confusion**
-
-Most piano learning apps shift the keyboard left and right, making it impossible for beginners to understand where to place their hands on a real piano. Musnote keeps the piano keyboard in a **fixed position** - the keys never move.
-
-**Problem #2: Simple Progression - Start with Note Names First**
-
-- **Step 1:** Learn basic piano notes by letter names (A, B, C, D, E, F, G)
-- **Step 2:** Master note recognition on the staff for beginners
-- **Step 3:** Only then introduce scales and chords (A major, A minor, etc.)
+See [vocal_note_monitor/README.md](./vocal_note_monitor/README.md).

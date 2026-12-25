@@ -36,7 +36,7 @@
 
 | Path | Job |
 |------|-----|
-| `/` | Chord hub (three cards). Voice is a menu item, not the first screen. |
+| `/` | Audio → notes on the keys. Below: singing/piano links, then chord practice. |
 | `/chords/patterns/` | Two tabs: CFG / iDEA theory, then the pattern trainer (`#trainer`) |
 | `/chords/hops/` | Build a chord as hops 4+3 and 3+4 |
 | `/chords/clock/` | One triangle, twelve chords |
@@ -54,6 +54,6 @@
 
 ## Intentional leftovers / ask product
 
-1. **RU/DE homes** are the same chord hub as English. Voice tool pages are still English-only.
-2. **Chord pages** are the front of the site (see `plans/chord-site-pages.md`). `/piano` stays the ear helper.
+1. **Locale homes** are the same notes panel as English. Voice tool pages are still English-only.
+2. **First screen** is audio → notes. Chord pages stay linked below. `/piano` stays the ear helper.
 3. **No HTML includes** — nav duplicated in each HTML; next step could be a tiny build/partials step if duplication hurts.

@@ -6,14 +6,14 @@ Items below are **not** done. Recheck after Google recrawls.
 
 ## Needs a human in Search Console UI
 
-1. **Request indexing** for `/tools/pitch-trainer`, `/tools/pitch-detector`, `/app/`, `/ru/app/`, `/de/app/`. URL Inspection API is read-only. Indexing API is not allowed for these pages.
+1. **Request indexing** for the URLs in the chat list (25 Dec evening). Trainer was already queued (“Indexing requested”). URL Inspection API is read-only. Indexing API is not allowed for these pages. Homepage now links the trainer, detector, piano, and app.
 2. After recrawl, confirm `/tools/shadow-phrase` leaves the index (live already 301 → pitch detector; GSC still said “Submitted and indexed” on 25 Dec, last crawl 1 Dec).
 3. After recrawl, confirm `/de/chords/patterns/` is no longer “Page with redirect” to the English URL. Live page is 200 with canonical `https://musnote.com/de/chords/patterns/`. Last Google crawl in the inspect result: 27 Nov 2026.
 
 ## Google has not indexed yet (site looks crawlable)
 
-4. `/tools/pitch-trainer` and `/tools/pitch-detector` — Inspection: URL unknown to Google. In sitemap, linked from `/tools/`. Homepage nav only links `/tools/`, not these two pages (homepage SEO freeze: do not change home title/H1 without a yes).
-5. `/app/`, `/ru/app/`, `/de/app/` — URL unknown to Google. In sitemap. Homepage does not link `/app/`. Tools hub and app pages do.
+4. `/tools/pitch-trainer` — Discovered, currently not indexed; Request indexing already clicked. `/tools/pitch-detector` still needs the same click.
+5. `/app/`, `/ru/app/`, `/de/app/` — request indexing. Homepage now links `/app/` (and locale app pages on RU/DE homes).
 6. `/tools/find-my-octave` — “Crawled, currently not indexed”. Last crawl 23 Oct 2026. FAQ was one mismatched item; expanded 25 Dec. Recheck after recrawl. If still out, the page may still look thin next to stronger pitch URLs.
 
 ## Suspicious / wait for recrawl
@@ -29,9 +29,9 @@ Items below are **not** done. Recheck after Google recrawls.
 
 ## Product / copy, not shipped here
 
-12. Homepage SEO freeze: home still does not link `/app/` or `/tools/pitch-trainer`. Adding those links needs a yes.
+12. Homepage title and H1 stay “audio to piano notes”. Practice links for trainer, detector, piano, and app are now on every locale home.
 13. Voice tools stay English-only. `/ru/tools/` and `/de/tools/` are 404. Intentional until localized tool pages exist.
-14. Pitch detector still shows Target / Hit / On pitch plaques. Trainer moved scoring onto the graph. Detector leftovers are a product choice, not an indexing bug.
+14. Pitch detector now shows only “Your note”. Target / Hit / On pitch plaques are gone.
 15. Trainer UI already shipped: take percent sits next to “Whole song” / phrase, HUD plaques removed (`ee271d1`). Recheck live if a later trainer bug shows up.
 16. Shared MIDI/audio drop code is still duplicated on detector and trainer. Extract only after a yes.
 17. Privacy policy is English-only. `/ru/privacy/` is 404. Policy says English is authoritative.

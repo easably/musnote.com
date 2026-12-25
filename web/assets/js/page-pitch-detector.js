@@ -7,9 +7,6 @@
   const input = document.getElementById('pitch-file');
   const statusEl = document.getElementById('status');
   const liveNoteEl = document.getElementById('live-note');
-  const targetNoteEl = document.getElementById('target-note');
-  const hitStateEl = document.getElementById('hit-state');
-  const hitScoreEl = document.getElementById('hit-score');
   const fileNameEl = document.getElementById('pitch-file-name');
   const btnMicStart = document.getElementById('btn-mic-start');
   const btnMicStop = document.getElementById('btn-mic-stop');
@@ -155,30 +152,8 @@
   }
 
   function renderHud() {
-    const t = playing || notes.length ? melodyPos() : graphTime();
     const target = notes.length && playing ? targetAt(melodyPos()) : null;
     liveNoteEl.textContent = sungLabel;
-    targetNoteEl.textContent = target ? midiName(target.midi) : '—';
-    if (!notes.length) {
-      hitStateEl.textContent = sungMidi == null ? '—' : 'Live';
-      hitScoreEl.textContent = '—';
-    } else if (!playing) {
-      hitStateEl.textContent = sungMidi == null ? '—' : 'Live';
-      hitScoreEl.textContent = scoredCount ? Math.round((hitCount / scoredCount) * 100) + '%' : '—';
-    } else if (sungMidi == null) {
-      hitStateEl.textContent = '—';
-    } else if (!target) {
-      hitStateEl.textContent = 'Rest';
-    } else if (isHit(sungMidi, target)) {
-      hitStateEl.textContent = 'Hit';
-    } else {
-      hitStateEl.textContent = sungMidi > target.midi ? 'High' : 'Low';
-    }
-    if (playing && scoredCount) {
-      hitScoreEl.textContent = Math.round((hitCount / scoredCount) * 100) + '%';
-    } else if (!notes.length) {
-      hitScoreEl.textContent = '—';
-    }
     paintKeys(target ? target.midi : (sungMidi == null ? null : Math.round(sungMidi)));
   }
 

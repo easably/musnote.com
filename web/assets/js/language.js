@@ -22,7 +22,7 @@ class LanguageManager {
 
     async loadTranslations() {
         try {
-            const response = await fetch('/assets/translations/translations.json?v=20261225b');
+            const response = await fetch('/assets/translations/translations.json?v=20261225c');
             this.translations = await response.json();
         } catch (error) {
             console.error('Failed to load translations:', error);

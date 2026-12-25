@@ -236,6 +236,8 @@ footer.note { padding: 30px 24px 60px; color: var(--mn-muted); font-size: .9rem;
 .notes-practice { margin: 36px 0 10px; }
 .notes-practice h2 { margin-bottom: .2em; }
 .notes-practice .lead { font-size: 1.05rem; }
+.notes-practice-links { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 12px 0 0; }
+.notes-practice-links a { color: var(--mn-green-700, #15803d); font-weight: 700; }
 .lang-select { border: 0; background: #eef3f1; border-radius: 999px; padding: 6px 10px; font: inherit; color: var(--mn-ink); }
 #trainer { scroll-margin-top: 76px; }
 /* Patterns page only: theory and the quiz are two tabs, not one long page. */
