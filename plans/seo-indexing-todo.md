@@ -32,7 +32,7 @@ Items below are **not** done. Recheck after Google recrawls.
 12. Homepage SEO freeze: home still does not link `/app/` or `/tools/pitch-trainer`. Adding those links needs a yes.
 13. Voice tools stay English-only. `/ru/tools/` and `/de/tools/` are 404. Intentional until localized tool pages exist.
 14. Pitch detector still shows Target / Hit / On pitch plaques. Trainer moved scoring onto the graph. Detector leftovers are a product choice, not an indexing bug.
-15. Uncommitted local trainer UI (score next to “Whole song”, plaques removed) is separate from this SEO pass. Do not mix it into an indexing commit unless that UI is ready to ship.
+15. Trainer UI already shipped: take percent sits next to “Whole song” / phrase, HUD plaques removed (`ee271d1`). Recheck live if a later trainer bug shows up.
 16. Shared MIDI/audio drop code is still duplicated on detector and trainer. Extract only after a yes.
 17. Privacy policy is English-only. `/ru/privacy/` is 404. Policy says English is authoritative.
 18. No JSON-LD on the site. Optional, not a crawl error.
