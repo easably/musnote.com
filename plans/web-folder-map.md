@@ -26,6 +26,8 @@
 | `assets/js/live-pitch-helpers.js` | Mic pitch + buffer range + pitched playback |
 | `assets/js/midi-read.js` | Read a `.mid` file into timed notes |
 | `assets/js/midi-shift.js` | Shift timed notes to Bass / Baritone / Tenor / Alto / Mezzo / Soprano |
+| `assets/js/note-player.js` | Play timed notes as piano samples or plain tones |
+| `assets/audio/piano/` | Salamander Grand Piano MP3s (CC BY 3.0, Alexander Holm) |
 | `assets/js/pitch-graph.js` | Reusable pitch graph (`MusnotePitchGraph.mount`) |
 | `assets/js/pitch-trainer-core.js` | Phrase split, hit scoring, and warmup demos for the singing pitch trainer. No UI |
 | `assets/js/page-*.js` | One script per tool page |

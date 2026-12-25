@@ -16,6 +16,9 @@
 /assets/images/*
   Cache-Control: public, max-age=86400, must-revalidate
 
+/assets/audio/*
+  Cache-Control: public, max-age=86400, must-revalidate
+
 /sitemap.xml
   Cache-Control: public, max-age=300, must-revalidate
 

@@ -33,9 +33,10 @@
   const voiceMetaEl = document.getElementById('voice-meta');
   const btnShiftDown = document.getElementById('btn-shift-down');
   const btnShiftUp = document.getElementById('btn-shift-up');
+  const instrumentPicksEl = document.getElementById('instrument-picks');
   const accuracyInputs = document.querySelectorAll('input[name="accuracy"]');
   const lengthInputs = document.querySelectorAll('input[name="length"]');
-  if (!canvas || !drop || !input || !sessionEl || !resultEl || !melodyNowEl || !savedFileEl || !tabEasy || !tabPro || !easyGroupsEl || !proGroupsEl || !savedFileNameEl || !savedFileMetaEl || !voicePicksEl || !voiceMetaEl || !btnShiftDown || !btnShiftUp || !window.MusnotePitchGraph || !window.MusnotePitchTrainer || !window.MusnoteMidiShift) return;
+  if (!canvas || !drop || !input || !sessionEl || !resultEl || !melodyNowEl || !savedFileEl || !tabEasy || !tabPro || !easyGroupsEl || !proGroupsEl || !savedFileNameEl || !savedFileMetaEl || !voicePicksEl || !voiceMetaEl || !btnShiftDown || !btnShiftUp || !instrumentPicksEl || !window.MusnotePitchGraph || !window.MusnotePitchTrainer || !window.MusnoteMidiShift || !window.MusnoteNotePlayer) return;
 
   const host = location.hostname;
   const local = host === 'localhost' || host === '127.0.0.1';
@@ -53,6 +54,7 @@
   const Shift = MusnoteMidiShift;
   const firstDemo = Core.DEMOS[0];
   const DEFAULT_VOICE = 'tenor';
+  const DEFAULT_INSTRUMENT = 'piano';
 
   let tolCents = 100;
   let graph = MusnotePitchGraph.mount(canvas, {
@@ -73,8 +75,8 @@
   let originWall = 0;
   let originPos = 0;
   let raf = 0;
-  let oscillators = [];
   let audioCtx = null;
+  let player = null;
   let dragDepth = 0;
   let loadingMelody = false;
   let loadedFrom = 'demo';
@@ -83,6 +85,7 @@
   let demoLevel = firstDemo.level || 'easy';
   let voiceId = DEFAULT_VOICE;
   let shiftSteps = 0;
+  let instrument = DEFAULT_INSTRUMENT;
   let savedFile = null;
 
   function setStatus(kind, message) {
@@ -164,6 +167,7 @@
         demoLevel: storedDemo.level || 'easy',
         voiceId: storedVoiceId(data.voiceId),
         shiftSteps: Shift.clampShift(data.shiftSteps),
+        instrument: storedInstrument(data.instrument),
       };
     } catch (_) {
       return null;
@@ -178,6 +182,7 @@
         file: savedFile ? { name: savedFile.name, notes: normalizeNotes(savedFile.notes) } : null,
         voiceId,
         shiftSteps,
+        instrument,
       }));
     } catch (_) {}
   }
@@ -210,6 +215,7 @@
       savedFileMetaEl.textContent = '';
     }
     paintVoiceBar();
+    paintInstrumentPicks();
     paintMelodyNow();
     btnPick.disabled = loadingMelody;
     drop.classList.toggle('is-busy', loadingMelody);
@@ -299,7 +305,7 @@
   function fillVoicePicks() {
     const original = document.createElement('button');
     original.type = 'button';
-    original.className = 'melody-voice-pick';
+    original.className = 'trainer-pick';
     original.dataset.voice = 'original';
     original.setAttribute('aria-pressed', 'false');
     original.textContent = 'Original';
@@ -308,7 +314,7 @@
     Shift.VOICES.forEach((voice) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'melody-voice-pick';
+      btn.className = 'trainer-pick';
       btn.dataset.voice = voice.id;
       btn.setAttribute('aria-pressed', 'false');
       btn.textContent = voice.name;
@@ -411,31 +417,47 @@
     return audioCtx;
   }
 
-  function stopOscillators() {
-    oscillators.forEach((v) => {
-      try { v.stop(); } catch (_) {}
+  function ensurePlayer() {
+    if (player) return player;
+    player = MusnoteNotePlayer.create({
+      getCtx: ensureAudio,
+      midiToFrequency: MusnotePitch.midiToFrequency,
+      instrument,
     });
-    oscillators = [];
+    return player;
+  }
+
+  function stopPlayback() {
+    if (player) player.stop();
   }
 
   function scheduleNotes(t0, tEnd) {
-    stopOscillators();
-    const ctx = ensureAudio();
-    notes.forEach((n) => {
-      if (n.end <= t0 || n.start >= tEnd) return;
-      const startAt = Math.max(n.start, t0);
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.value = MusnotePitch.midiToFrequency(n.midi);
-      gain.gain.value = 0.07;
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      const when = ctx.currentTime + (startAt - t0);
-      osc.start(when);
-      osc.stop(when + Math.max(0.05, Math.min(n.end, tEnd) - startAt));
-      oscillators.push(osc);
+    const next = ensurePlayer();
+    next.setInstrument(instrument);
+    next.schedule(notes, t0, tEnd);
+  }
+
+  function storedInstrument(id) {
+    return id === 'tones' ? 'tones' : DEFAULT_INSTRUMENT;
+  }
+
+  function paintInstrumentPicks() {
+    const locked = loadingMelody || !!mode;
+    instrumentPicksEl.querySelectorAll('button').forEach((btn) => {
+      const on = btn.dataset.instrument === instrument;
+      btn.classList.toggle('is-on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.disabled = locked;
     });
+  }
+
+  function chooseInstrument(id) {
+    if (loadingMelody || mode) return;
+    instrument = storedInstrument(id);
+    ensurePlayer().setInstrument(instrument);
+    if (instrument === 'piano') ensurePlayer().loadPiano();
+    saveStore();
+    paintInstrumentPicks();
   }
 
   async function startMic() {
@@ -470,17 +492,38 @@
     noteStates = {};
     clearResult();
     graph.resetRange();
+    setButtons();
+    let pianoFallback = false;
     try {
       if (nextMode === 'sing') await startMic();
+      if (mode !== nextMode) return;
+      if (instrument === 'piano') {
+        setStatus('info', 'Loading piano…');
+        const ok = await ensurePlayer().loadPiano();
+        if (mode !== nextMode) return;
+        if (!ok) {
+          instrument = 'tones';
+          ensurePlayer().setInstrument('tones');
+          paintInstrumentPicks();
+          pianoFallback = true;
+        }
+      }
     } catch (err) {
       mode = null;
       setButtons();
       setStatus('error', err.message || 'Microphone permission denied.');
       return;
     }
+    originWall = performance.now();
     scheduleNotes(t0, b + 0.4);
     setButtons();
-    setStatus('info', nextMode === 'listen' ? 'Listening to the melody…' : 'Sing the notes. Headphones help.');
+    if (pianoFallback) {
+      setStatus('info', nextMode === 'listen'
+        ? 'Piano samples did not load. Listening with tones.'
+        : 'Piano samples did not load. Singing with tones.');
+    } else {
+      setStatus('info', nextMode === 'listen' ? 'Listening to the melody…' : 'Sing the notes. Headphones help.');
+    }
   }
 
   function showResult(result) {
@@ -515,7 +558,7 @@
   function stopSession(silent) {
     const was = mode;
     mode = null;
-    stopOscillators();
+    stopPlayback();
     if (was === 'sing') stopMic();
     setButtons();
     if (!silent && was === 'sing') finishSing();
@@ -689,6 +732,9 @@
   tabPro.addEventListener('click', () => chooseLevel('pro'));
   btnShiftDown.addEventListener('click', () => nudgeShift(-1));
   btnShiftUp.addEventListener('click', () => nudgeShift(1));
+  instrumentPicksEl.querySelectorAll('button').forEach((btn) => {
+    btn.addEventListener('click', () => chooseInstrument(btn.dataset.instrument));
+  });
   btnListen.addEventListener('click', () => startSession('listen'));
   btnSing.addEventListener('click', () => startSession('sing'));
   btnStop.addEventListener('click', () => stopSession(false));
@@ -736,6 +782,7 @@
     demoLevel = stored.demoLevel || 'easy';
     voiceId = stored.voiceId || DEFAULT_VOICE;
     shiftSteps = stored.shiftSteps;
+    instrument = storedInstrument(stored.instrument);
     if (stored.loadedFrom === 'file' && savedFile) {
       openTab = 'file';
       loadedFrom = 'file';
@@ -746,5 +793,7 @@
   } else {
     chooseDemo(firstDemo.id, false);
   }
+  paintInstrumentPicks();
+  ensurePlayer().loadPiano();
   raf = requestAnimationFrame(tick);
 })();

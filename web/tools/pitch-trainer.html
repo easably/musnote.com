@@ -26,7 +26,7 @@
     <link rel="stylesheet" href="/assets/css/main.css">
     <link rel="stylesheet" href="/assets/css/responsive.css">
     <link rel="stylesheet" href="/assets/css/chords.css">
-    <link rel="stylesheet" href="/assets/css/tools.css?v=20261225o">
+    <link rel="stylesheet" href="/assets/css/tools.css?v=20261225q">
     <link rel="stylesheet" href="/assets/css/pitch-graph.css?v=20261225e">
 
 </head>
@@ -71,6 +71,24 @@
         <section class="tool-section">
             <div class="container">
                 <div class="tool-panel" id="trainer-panel">
+                    <div class="trainer-settings" id="trainer-settings">
+                        <p class="melody-label">Settings</p>
+                        <p class="trainer-settings-label">Instrument</p>
+                        <div class="trainer-instruments" id="instrument-picks" role="group" aria-label="Listen instrument">
+                            <button type="button" class="trainer-pick" data-instrument="piano" aria-pressed="true">Piano</button>
+                            <button type="button" class="trainer-pick" data-instrument="tones" aria-pressed="false">Tones</button>
+                        </div>
+                        <p class="hint trainer-credit">Piano samples: Salamander Grand Piano by Alexander Holm, CC BY 3.0.</p>
+                        <div class="melody-voice" id="melody-voice">
+                            <p class="melody-voice-label">Fit to your voice</p>
+                            <div class="melody-voices" id="voice-picks" role="group" aria-label="Singing voice"></div>
+                            <div class="melody-voice-nudge">
+                                <button type="button" class="btn-tool-secondary" id="btn-shift-down">Lower</button>
+                                <p class="melody-voice-meta" id="voice-meta">Tenor</p>
+                                <button type="button" class="btn-tool-secondary" id="btn-shift-up">Higher</button>
+                            </div>
+                        </div>
+                    </div>
                     <div class="melody-source">
                         <div class="melody-head">
                             <p class="melody-label">Melody</p>
@@ -111,15 +129,6 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="melody-voice" id="melody-voice">
-                            <p class="melody-voice-label">Fit to your voice</p>
-                            <div class="melody-voices" id="voice-picks" role="group" aria-label="Singing voice"></div>
-                            <div class="melody-voice-nudge">
-                                <button type="button" class="btn-tool-secondary" id="btn-shift-down">Lower</button>
-                                <p class="melody-voice-meta" id="voice-meta">Tenor</p>
-                                <button type="button" class="btn-tool-secondary" id="btn-shift-up">Higher</button>
-                            </div>
-                        </div>
                     </div>
 
                     <div class="trainer-stage" id="trainer-stage">
@@ -152,7 +161,7 @@
                                 <button type="button" class="btn-tool-secondary" id="btn-next" hidden>Next phrase</button>
                             </div>
                         </div>
-                        <p class="hint trainer-hint">Listen plays the target tones. Sing starts the mic. Easy is ±100 cents; Strict is ±50 cents. To see only your own note, open the <a href="/tools/pitch-detector">pitch detector</a>.</p>
+                        <p class="hint trainer-hint">Listen plays the melody on the chosen instrument. Sing starts the mic. Easy is ±100 cents; Strict is ±50 cents. To see only your own note, open the <a href="/tools/pitch-detector">pitch detector</a>.</p>
                     </div>
                     <div id="status" class="tool-status" role="status"></div>
                 </div>
@@ -168,7 +177,7 @@
                     </details>
                     <details>
                         <summary>MIDI or audio</summary>
-                        <p>MIDI is read in the browser. An audio file is sent to the MusNote note service and comes back as notes. Either way the drop zone shows a wait until the notes are ready. Fit to your voice moves the melody toward Bass, Baritone, Tenor, Alto, Mezzo, or Soprano. Original keeps the written notes. Best on a solo voice or a clear melody. The last file’s notes stay in this browser, so you can switch to a warmup and come back. Headphones keep the guide tones out of the mic.</p>
+                        <p>MIDI is read in the browser. An audio file is sent to the MusNote note service and comes back as notes. Either way the drop zone shows a wait until the notes are ready. Settings at the top pick Piano or Tones for Listen, and Fit to your voice moves the melody toward Bass, Baritone, Tenor, Alto, Mezzo, or Soprano. Original keeps the written notes. Piano notes are Salamander Grand Piano by Alexander Holm, CC BY 3.0. Best on a solo voice or a clear melody. The last file’s notes stay in this browser, so you can switch to a warmup and come back. Headphones keep the guide sound out of the mic.</p>
                     </details>
                 </div>
             </div>
@@ -187,9 +196,10 @@
     <script src="/assets/js/midi-read.js?v=20261225a"></script>
     <script src="/assets/js/midi-shift.js?v=20261225b"></script>
     <script src="/assets/js/live-pitch-helpers.js?v=20261225d"></script>
+    <script src="/assets/js/note-player.js?v=20261225b"></script>
     <script src="/assets/js/pitch-graph.js?v=20261225g"></script>
     <script src="/assets/js/pitch-trainer-core.js?v=20261225j"></script>
-    <script src="/assets/js/page-pitch-trainer.js?v=20261225t"></script>
+    <script src="/assets/js/page-pitch-trainer.js?v=20261225v"></script>
 <p class="site-legal wrap"><a href="/privacy/">Privacy policy</a></p>
 </body>
 </html>

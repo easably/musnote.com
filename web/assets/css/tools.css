@@ -511,6 +511,33 @@
   color: var(--mn-muted);
 }
 
+.trainer-settings {
+  margin-bottom: 1.15rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--mn-line);
+}
+
+.trainer-settings .melody-label {
+  margin-bottom: 0.75rem;
+}
+
+.trainer-settings-label {
+  margin: 0 0 0.55rem;
+  font-size: var(--mn-fs-sm);
+  font-weight: 600;
+  color: var(--mn-ink);
+}
+
+.trainer-instruments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.trainer-credit {
+  margin: 0.45rem 0 0;
+}
+
 .melody-voice {
   margin-top: 1rem;
   padding-top: 0.9rem;
@@ -530,7 +557,7 @@
   gap: 0.4rem;
 }
 
-.melody-voice-pick {
+.trainer-pick {
   border: 1px solid var(--mn-green-200);
   background: #fff;
   color: var(--mn-green-700);
@@ -542,13 +569,13 @@
   cursor: pointer;
 }
 
-.melody-voice-pick.is-on {
+.trainer-pick.is-on {
   background: var(--mn-green-50);
   border-color: var(--mn-green-600);
   color: var(--mn-ink);
 }
 
-.melody-voice-pick:disabled,
+.trainer-pick:disabled,
 .melody-voice-nudge .btn-tool-secondary:disabled {
   opacity: 0.55;
   cursor: not-allowed;
