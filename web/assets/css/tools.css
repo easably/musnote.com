@@ -337,6 +337,7 @@
 }
 
 .pitch-drop {
+  position: relative;
   border: 1.5px dashed var(--mn-green-200);
   border-radius: var(--mn-radius-md);
   padding: 1.4rem 1rem;
@@ -443,5 +444,138 @@
   align-items: center;
   gap: 0.35rem;
   cursor: pointer;
+}
+
+.melody-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-bottom: 0.85rem;
+}
+
+.melody-label {
+  margin: 0;
+  font-weight: 700;
+  color: var(--mn-ink);
+}
+
+.melody-tabs {
+  display: inline-flex;
+  border: 1px solid var(--mn-green-200);
+  border-radius: 999px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.melody-tab {
+  border: 0;
+  background: transparent;
+  color: var(--mn-green-700);
+  padding: 0.45rem 0.95rem;
+  font: inherit;
+  font-size: var(--mn-fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.melody-tab[aria-selected="true"] {
+  background: var(--mn-green-600);
+  color: #fff;
+}
+
+.melody-tab:disabled,
+.melody-demo:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.melody-demos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.melody-demo {
+  background: #fff;
+  color: var(--mn-green-700);
+  border: 1px solid var(--mn-green-600);
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  font: inherit;
+  font-size: var(--mn-fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.melody-demo.is-on {
+  background: var(--mn-green-600);
+  color: #fff;
+}
+
+.saved-file {
+  margin: 0 0 0.65rem;
+  font-weight: 600;
+  color: var(--mn-ink);
+}
+
+.saved-file[hidden] {
+  display: none;
+}
+
+.pitch-drop.is-busy {
+  pointer-events: none;
+}
+
+.pitch-drop.is-busy .notes-drop-title,
+.pitch-drop.is-busy .notes-drop-or,
+.pitch-drop.is-busy .btn-tool,
+.pitch-drop.is-busy .notes-drop-limits {
+  visibility: hidden;
+}
+
+.pitch-drop-busy {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1rem;
+}
+
+.pitch-drop-busy[hidden] {
+  display: none;
+}
+
+.pitch-drop-busy .notes-busy-bar {
+  flex: none;
+  width: min(16rem, 80%);
+  height: 6px;
+}
+
+.melody-busy-text {
+  margin: 0;
+  font-weight: 600;
+  color: var(--mn-ink);
+}
+
+.trainer-stage {
+  margin-top: 1.25rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--mn-line);
+}
+
+.melody-now {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--mn-ink);
+}
+
+.trainer-hint {
+  margin: 0.85rem 0 0;
 }
 

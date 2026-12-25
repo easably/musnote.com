@@ -4,11 +4,15 @@ New voice-tool page. Pitch detector stays “what note am I singing”. This pag
 
 ## Product
 
-1. Open `/tools/pitch-trainer`.
-2. A short practice melody is already on the graph. Or drop MIDI / audio.
-3. Listen, then Sing. The live line is the voice. Bars are the target notes.
-4. Default is **Whole song** and **Easy ±100¢**. Switch to **By phrase** to walk the melody in stretches split by a pause longer than 1.2 seconds. Whole song plays and scores from the first note to the last. Phrase navigation sits on the right of the Listen / Sing row.
-5. After the take: “82% on pitch” or “Not enough singing” sits next to “Whole song” or “Phrase N of M”. Each bar turns green / yellow / red / grey. Live note names are on the graph, not in extra plaques.
+1. Open `/tools/pitch-trainer`. One panel, no numbered sections.
+2. Top of the panel: **Melody**. Two sources: **Demo examples** and **Your file**. First visit with no saved song selects **Major scale**.
+3. Demo warmups: major scale, minor scale, five-note warmup, octave jumps, major arpeggio, two-octave climb, two-phrase tune.
+4. **Your file**: drop MIDI or audio. MIDI is read in the browser. Audio goes to the MusNote note service; the drop zone shows a wait until notes come back. Listen / Sing stay off during that wait.
+5. The loaded name sits above the graph: `Major scale · 9 notes` or the file name and note count.
+6. A processed file stays in this browser (`localStorage` key `musnote.pitchTrainer.session`): file name, notes, last source, last demo. Switching to a warmup does not erase the file. **Your file** puts the song back without another upload. A new file replaces the record only after a successful read. Reload restores the last source. Raw audio is not stored.
+7. Listen, then Sing. The live line is the voice. Bars are the target notes.
+8. Default is **Whole song** and **Easy ±100¢**. Switch to **By phrase** to walk the melody in stretches split by a pause longer than 1.2 seconds. Whole song plays and scores from the first note to the last. Phrase navigation sits on the right of the Listen / Sing row.
+9. After the take: “82% on pitch” or “Not enough singing” sits next to “Whole song” or “Phrase N of M”. Each bar turns green / yellow / red / grey. Live note names are on the graph, not in extra plaques.
 
 The graph is the reusable `MusnotePitchGraph` from the pitch-detector ship. Height is counted in the browser (YIN). Audio → MIDI still goes to the MusNote note service.
 

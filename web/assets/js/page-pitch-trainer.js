@@ -6,7 +6,8 @@
   const drop = document.getElementById('pitch-drop');
   const input = document.getElementById('pitch-file');
   const statusEl = document.getElementById('status');
-  const fileNameEl = document.getElementById('pitch-file-name');
+  const melodyNowEl = document.getElementById('melody-now');
+  const savedFileEl = document.getElementById('saved-file');
   const sessionEl = document.getElementById('session-label');
   const resultEl = document.getElementById('session-result');
   const btnListen = document.getElementById('btn-listen');
@@ -15,10 +16,17 @@
   const btnPrev = document.getElementById('btn-prev');
   const btnNext = document.getElementById('btn-next');
   const btnPick = document.getElementById('btn-pick');
-  const btnPractice = document.getElementById('btn-practice');
+  const tabDemo = document.getElementById('tab-demo');
+  const tabFile = document.getElementById('tab-file');
+  const demoPane = document.getElementById('demo-pane');
+  const filePane = document.getElementById('file-pane');
+  const demoList = document.getElementById('demo-list');
+  const busyOverlayEl = document.getElementById('melody-busy');
+  const busyTextEl = document.getElementById('melody-busy-text');
+  const trainerStage = document.getElementById('trainer-stage');
   const accuracyInputs = document.querySelectorAll('input[name="accuracy"]');
   const lengthInputs = document.querySelectorAll('input[name="length"]');
-  if (!canvas || !drop || !input || !sessionEl || !resultEl || !window.MusnotePitchGraph || !window.MusnotePitchTrainer) return;
+  if (!canvas || !drop || !input || !sessionEl || !resultEl || !melodyNowEl || !demoList || !window.MusnotePitchGraph || !window.MusnotePitchTrainer) return;
 
   const host = location.hostname;
   const local = host === 'localhost' || host === '127.0.0.1';
@@ -31,6 +39,7 @@
 
   const AUDIO_EXT = /\.(wav|mp3|m4a|ogg|flac|webm|aac)$/i;
   const MIDI_EXT = /\.(mid|midi)$/i;
+  const STORE_KEY = 'musnote.pitchTrainer.session';
   const Core = MusnotePitchTrainer;
 
   let tolCents = 100;
@@ -43,7 +52,7 @@
   let phrases = [];
   let phrase = 0;
   let wholeSong = true;
-  let fileBase = 'practice';
+  let melodyName = 'Major scale';
   let monitor = null;
   let voiceFrames = [];
   let noteStates = {};
@@ -54,6 +63,11 @@
   let oscillators = [];
   let audioCtx = null;
   let dragDepth = 0;
+  let loadingMelody = false;
+  let loadedFrom = 'demo';
+  let openTab = 'demo';
+  let demoId = 'major';
+  let savedFile = null;
 
   function setStatus(kind, message) {
     if (!message) {
@@ -79,18 +93,89 @@
     return originPos + (performance.now() - originWall) / 1000;
   }
 
+  function normalizeNotes(list) {
+    return (list || []).map((n) => ({
+      midi: n.midi | 0,
+      start: Number(n.start) || 0,
+      end: Math.max((Number(n.start) || 0) + 0.04, Number(n.end) || 0),
+      velocity: n.velocity == null ? 0.8 : Number(n.velocity),
+    }));
+  }
+
+  function loadedMelodyLabel() {
+    if (!notes.length) return 'No melody';
+    return melodyName + ' · ' + notes.length + ' notes';
+  }
+
+  function readStore() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      if (!data || typeof data !== 'object') return null;
+      const fileNotes = data.file && Array.isArray(data.file.notes) ? normalizeNotes(data.file.notes) : [];
+      const file = fileNotes.length
+        ? { name: String(data.file.name || 'melody'), notes: fileNotes }
+        : null;
+      const storedDemo = Core.demoById(data.demoId);
+      return {
+        file,
+        loadedFrom: data.loadedFrom === 'file' && file ? 'file' : 'demo',
+        demoId: storedDemo.id,
+      };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function saveStore() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        loadedFrom: loadedFrom === 'file' ? 'file' : 'demo',
+        demoId: demoId || 'major',
+        file: savedFile ? { name: savedFile.name, notes: normalizeNotes(savedFile.notes) } : null,
+      }));
+    } catch (_) {}
+  }
+
+  function paintMelodyPicker() {
+    const onFile = openTab === 'file';
+    tabDemo.setAttribute('aria-selected', onFile ? 'false' : 'true');
+    tabFile.setAttribute('aria-selected', onFile ? 'true' : 'false');
+    demoPane.hidden = onFile;
+    filePane.hidden = !onFile;
+    tabDemo.disabled = loadingMelody;
+    tabFile.disabled = loadingMelody;
+    demoList.querySelectorAll('button').forEach((btn) => {
+      btn.classList.toggle('is-on', loadedFrom === 'demo' && btn.dataset.id === demoId);
+      btn.disabled = loadingMelody;
+    });
+    if (savedFile) {
+      savedFileEl.hidden = false;
+      savedFileEl.textContent = 'Saved in this browser: ' + savedFile.name + ' · ' + savedFile.notes.length + ' notes';
+    } else {
+      savedFileEl.hidden = true;
+      savedFileEl.textContent = '';
+    }
+    melodyNowEl.textContent = loadingMelody ? 'Reading notes…' : loadedMelodyLabel();
+    btnPick.disabled = loadingMelody;
+    drop.classList.toggle('is-busy', loadingMelody);
+    drop.setAttribute('aria-busy', loadingMelody ? 'true' : 'false');
+  }
+
   function setButtons() {
-    const busy = !!mode;
-    btnListen.disabled = busy || !notes.length;
-    btnSing.disabled = busy || !notes.length;
-    btnStop.disabled = !busy;
+    const locked = loadingMelody || !!mode;
+    btnListen.disabled = locked || !notes.length;
+    btnSing.disabled = locked || !notes.length;
+    btnStop.disabled = !mode;
     btnPrev.hidden = wholeSong;
     btnNext.hidden = wholeSong;
-    btnPrev.disabled = busy || wholeSong || phrase <= 0;
-    btnNext.disabled = busy || wholeSong || phrase >= phrases.length - 1;
+    btnPrev.disabled = locked || wholeSong || phrase <= 0;
+    btnNext.disabled = locked || wholeSong || phrase >= phrases.length - 1;
     if (!notes.length) sessionEl.textContent = 'No melody';
     else if (wholeSong) sessionEl.textContent = 'Whole song';
     else sessionEl.textContent = 'Phrase ' + (phrase + 1) + ' of ' + phrases.length;
+    paintMelodyPicker();
   }
 
   function clearResult() {
@@ -99,26 +184,67 @@
     resultEl.classList.remove('is-short');
   }
 
+  function scrollTrainerIfNeeded() {
+    if (!trainerStage) return;
+    const rect = trainerStage.getBoundingClientRect();
+    if (rect.top < 72 || rect.bottom > window.innerHeight) {
+      trainerStage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
   function loadNotes(list, name) {
     stopSession(true);
-    notes = (list || []).map((n, i) => ({
+    notes = normalizeNotes(list).map((n, i) => ({
       id: i,
-      midi: n.midi | 0,
-      start: Number(n.start) || 0,
-      end: Math.max((Number(n.start) || 0) + 0.04, Number(n.end) || 0),
-      velocity: n.velocity == null ? 0.8 : Number(n.velocity),
+      midi: n.midi,
+      start: n.start,
+      end: n.end,
+      velocity: n.velocity,
     }));
     phrases = Core.phrasesFromNotes(notes);
     phrase = 0;
-    fileBase = name || 'melody';
+    melodyName = name || 'melody';
     voiceFrames = [];
     noteStates = {};
     clearResult();
-    fileNameEl.hidden = !notes.length;
-    fileNameEl.textContent = notes.length ? (fileBase + ' · ' + notes.length + ' notes') : '';
     graph.resetRange();
     setButtons();
     setStatus('ok', notes.length ? 'Melody ready — Listen first, then Sing.' : 'No notes in this file.');
+  }
+
+  function setMelodyLoading(on, message) {
+    loadingMelody = !!on;
+    if (busyOverlayEl) busyOverlayEl.hidden = !loadingMelody;
+    if (busyTextEl && message) busyTextEl.textContent = message;
+    if (loadingMelody) {
+      stopSession(true);
+      setStatus('info', message || 'Reading notes…');
+    }
+    setButtons();
+  }
+
+  function chooseDemo(id, fromUser) {
+    if (loadingMelody) return;
+    const demo = Core.demoById(id);
+    openTab = 'demo';
+    loadedFrom = 'demo';
+    demoId = demo.id;
+    loadNotes(demo.notes, demo.name);
+    saveStore();
+    if (fromUser) scrollTrainerIfNeeded();
+  }
+
+  function openSavedFileTab(fromUser) {
+    if (loadingMelody) return;
+    openTab = 'file';
+    if (savedFile && savedFile.notes.length) {
+      loadedFrom = 'file';
+      loadNotes(savedFile.notes, savedFile.name);
+      saveStore();
+      if (fromUser) scrollTrainerIfNeeded();
+      return;
+    }
+    setButtons();
   }
 
   function ensureAudio() {
@@ -175,7 +301,7 @@
   }
 
   async function startSession(nextMode) {
-    if (!notes.length) return;
+    if (loadingMelody || !notes.length) return;
     stopSession(true);
     const [a, b] = sessionSpan();
     const t0 = Math.max(0, a - 1.2);
@@ -243,63 +369,97 @@
     const [, b] = sessionSpan();
     if (mode && t >= b + 0.4) stopSession(false);
     graph.sync({
-      notes,
-      frames: voiceFrames,
-      noteStates,
-      playhead: t,
+      notes: loadingMelody ? [] : notes,
+      frames: loadingMelody ? [] : voiceFrames,
+      noteStates: loadingMelody ? {} : noteStates,
+      playhead: loadingMelody ? 0 : t,
     });
     raf = requestAnimationFrame(tick);
+  }
+
+  function waitFrame() {
+    return new Promise((resolve) => requestAnimationFrame(resolve));
   }
 
   async function readMidiFile(file) {
     const buf = await file.arrayBuffer();
     const parsed = MusnoteMidi.parseMidi(buf);
-    loadNotes(parsed.notes, file.name.replace(MIDI_EXT, ''));
+    return { notes: parsed.notes, name: file.name.replace(MIDI_EXT, '') };
   }
 
   async function convertAudio(file) {
-    setStatus('info', 'Converting audio to MIDI…');
     const form = new FormData();
     form.append('file', file, file.name || 'audio.wav');
     let res;
     try {
       res = await fetch(API + '/v1/piano-notes', { method: 'POST', body: form });
     } catch (_) {
-      setStatus('error', 'Note service is unavailable right now.');
-      return;
+      throw new Error('Note service is unavailable right now.');
     }
     let data = null;
     try { data = await res.json(); } catch (_) {}
     if (!res.ok || !data || !Array.isArray(data.notes)) {
-      setStatus('error', (data && data.detail) || 'Could not read notes from this audio.');
-      return;
+      throw new Error((data && data.detail) || 'Could not read notes from this audio.');
     }
-    loadNotes(data.notes, file.name.replace(AUDIO_EXT, ''));
-    if (data.clipped) setStatus('info', 'Showing the first notes. The MIDI file is cut off too.');
+    return {
+      notes: data.notes,
+      name: file.name.replace(AUDIO_EXT, ''),
+      clipped: !!data.clipped,
+    };
   }
 
   async function takeFile(file) {
-    if (!file) return;
+    if (!file || loadingMelody) return;
     if (file.size > 100 * 1024 * 1024) {
       setStatus('error', 'File is larger than 100 MB.');
       return;
     }
-    try {
-      if (MIDI_EXT.test(file.name) || /midi/i.test(file.type)) {
-        await readMidiFile(file);
-        return;
-      }
-      if (AUDIO_EXT.test(file.name) || /^audio\//.test(file.type)) {
-        await convertAudio(file);
-        return;
-      }
+    const midi = MIDI_EXT.test(file.name) || /midi/i.test(file.type);
+    const audio = AUDIO_EXT.test(file.name) || /^audio\//.test(file.type);
+    if (!midi && !audio) {
       setStatus('error', 'Drop a MIDI file or an audio file.');
+      return;
+    }
+    openTab = 'file';
+    setButtons();
+    const waitText = midi ? 'Reading MIDI…' : 'Reading notes from your audio…';
+    setMelodyLoading(true, waitText);
+    await waitFrame();
+    try {
+      const result = midi ? await readMidiFile(file) : await convertAudio(file);
+      const loaded = normalizeNotes(result.notes);
+      if (!loaded.length) {
+        setMelodyLoading(false);
+        setStatus('error', 'No notes in this file.');
+        return;
+      }
+      savedFile = { name: result.name || 'melody', notes: loaded };
+      loadedFrom = 'file';
+      openTab = 'file';
+      loadNotes(savedFile.notes, savedFile.name);
+      saveStore();
+      setMelodyLoading(false);
+      if (result.clipped) setStatus('info', 'Showing the first notes. The MIDI file is cut off too.');
+      scrollTrainerIfNeeded();
     } catch (err) {
+      setMelodyLoading(false);
       setStatus('error', err.message || String(err));
     }
   }
 
-  btnPick.addEventListener('click', () => input.click());
+  Core.DEMOS.forEach((demo) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'melody-demo';
+    btn.dataset.id = demo.id;
+    btn.textContent = demo.name;
+    btn.addEventListener('click', () => chooseDemo(demo.id, true));
+    demoList.appendChild(btn);
+  });
+
+  btnPick.addEventListener('click', () => {
+    if (!loadingMelody) input.click();
+  });
   input.addEventListener('change', () => {
     takeFile(input.files && input.files[0]);
     input.value = '';
@@ -317,6 +477,8 @@
     takeFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]);
   });
 
+  tabDemo.addEventListener('click', () => chooseDemo(demoId, true));
+  tabFile.addEventListener('click', () => openSavedFileTab(true));
   btnListen.addEventListener('click', () => startSession('listen'));
   btnSing.addEventListener('click', () => startSession('sing'));
   btnStop.addEventListener('click', () => stopSession(false));
@@ -336,7 +498,6 @@
       setButtons();
     }
   });
-  btnPractice.addEventListener('click', () => loadNotes(Core.PRACTICE, 'practice scale'));
   lengthInputs.forEach((el) => {
     el.addEventListener('change', () => {
       if (!el.checked) return;
@@ -358,6 +519,19 @@
     });
   });
 
-  loadNotes(Core.PRACTICE, 'practice scale');
+  const stored = readStore();
+  if (stored) {
+    savedFile = stored.file;
+    demoId = stored.demoId;
+    if (stored.loadedFrom === 'file' && savedFile) {
+      openTab = 'file';
+      loadedFrom = 'file';
+      loadNotes(savedFile.notes, savedFile.name);
+    } else {
+      chooseDemo(demoId, false);
+    }
+  } else {
+    chooseDemo('major', false);
+  }
   raf = requestAnimationFrame(tick);
 })();

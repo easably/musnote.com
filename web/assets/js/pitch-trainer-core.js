@@ -120,6 +120,18 @@
     };
   }
 
+  function notesInOrder(midis, t0, hold, gap) {
+    const out = [];
+    let t = t0;
+    (midis || []).forEach((midi) => {
+      const start = Math.round(t * 1000) / 1000;
+      const end = Math.round((t + hold) * 1000) / 1000;
+      out.push({ midi: midi | 0, start, end });
+      t += hold + gap;
+    });
+    return out;
+  }
+
   const PRACTICE = [
     { midi: 60, start: 0.4, end: 1.1 },
     { midi: 62, start: 1.2, end: 1.9 },
@@ -131,6 +143,28 @@
     { midi: 62, start: 6.6, end: 7.3 },
     { midi: 60, start: 7.4, end: 8.4 },
   ];
+
+  const CLIMB_MIDIS = [];
+  for (let midi = 60; midi <= 84; midi++) CLIMB_MIDIS.push(midi);
+  for (let midi = 83; midi >= 60; midi--) CLIMB_MIDIS.push(midi);
+
+  const TWO_PHRASE_NOTES = notesInOrder([60, 64, 67, 72], 0.4, 0.62, 0.14).concat(
+    notesInOrder([72, 67, 64, 60], 4.6, 0.62, 0.14)
+  );
+
+  const DEMOS = [
+    { id: 'major', name: 'Major scale', notes: PRACTICE },
+    { id: 'minor', name: 'Minor scale', notes: notesInOrder([60, 62, 63, 65, 67, 68, 70, 72, 70, 68, 67, 65, 63, 62, 60], 0.4, 0.7, 0.1) },
+    { id: 'five-note', name: 'Five-note warmup', notes: notesInOrder([60, 62, 64, 65, 67, 65, 64, 62, 60], 0.4, 0.7, 0.1) },
+    { id: 'octaves', name: 'Octave jumps', notes: notesInOrder([60, 72, 62, 74, 64, 76, 65, 77, 67, 79, 67, 60], 0.4, 0.62, 0.16) },
+    { id: 'arpeggio', name: 'Major arpeggio', notes: notesInOrder([60, 64, 67, 72, 76, 72, 67, 64, 60], 0.4, 0.7, 0.1) },
+    { id: 'climb', name: 'Two-octave climb', notes: notesInOrder(CLIMB_MIDIS, 0.4, 0.42, 0.08) },
+    { id: 'two-phrase', name: 'Two-phrase tune', notes: TWO_PHRASE_NOTES },
+  ];
+
+  function demoById(id) {
+    return DEMOS.find((demo) => demo.id === id) || DEMOS[0];
+  }
 
   return {
     HOP,
@@ -144,5 +178,7 @@
     noteState,
     evaluate,
     PRACTICE,
+    DEMOS,
+    demoById,
   };
 });

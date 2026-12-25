@@ -26,7 +26,7 @@
     <link rel="stylesheet" href="/assets/css/main.css">
     <link rel="stylesheet" href="/assets/css/responsive.css">
     <link rel="stylesheet" href="/assets/css/chords.css">
-    <link rel="stylesheet" href="/assets/css/tools.css?v=20261225f">
+    <link rel="stylesheet" href="/assets/css/tools.css?v=20261225h">
     <link rel="stylesheet" href="/assets/css/pitch-graph.css?v=20261225e">
 
 </head>
@@ -64,58 +64,72 @@
             <div class="container">
                 <p class="tool-breadcrumb"><a href="/">Home</a> / <a href="/tools/">Tools</a> / Singing pitch trainer</p>
                 <h1>Singing pitch trainer</h1>
-                <p class="lead"><strong>Listen, then sing the notes.</strong> A practice melody is already on the graph. Drop your own MIDI or audio when you want a different tune. The live line is your voice — keep it inside the bar.</p>
+                <p class="lead"><strong>Pick a warmup or your own file, then listen and sing.</strong> The name of the loaded melody stays above the graph. The live line is your voice — keep it inside the bar.</p>
             </div>
         </section>
 
         <section class="tool-section">
             <div class="container">
                 <div class="tool-panel" id="trainer-panel">
-                    <h2>1. Hit the notes</h2>
-                    <p class="hint">Listen plays the target tones. Sing starts the mic and scores the whole song, or one phrase. Easy is ±100 cents; Strict is ±50 cents. To see only your own note, open the <a href="/tools/pitch-detector">pitch detector</a>.</p>
-                    <div class="trainer-toolbar">
-                        <div class="trainer-session-row">
-                            <p class="trainer-session" id="session-label">Whole song</p>
-                            <p class="trainer-result" id="session-result" hidden></p>
-                        </div>
-                        <div class="trainer-choice" role="radiogroup" aria-label="Accuracy">
-                            <label><input type="radio" name="accuracy" value="100" checked> Easy ±100¢</label>
-                            <label><input type="radio" name="accuracy" value="50"> Strict ±50¢</label>
-                        </div>
-                    </div>
-                    <div class="musnote-pitch-graph">
-                        <canvas id="pitch-graph" width="960" height="360" aria-label="Singing pitch trainer graph"></canvas>
-                    </div>
-                    <div class="trainer-controls">
-                        <div class="trainer-play">
-                            <button type="button" class="btn-tool" id="btn-listen">Listen</button>
-                            <button type="button" class="btn-tool" id="btn-sing">Sing</button>
-                            <button type="button" class="btn-tool-secondary" id="btn-stop" disabled>Stop</button>
-                        </div>
-                        <div class="trainer-phrase-nav">
-                            <div class="trainer-choice" role="radiogroup" aria-label="Practice length">
-                                <label><input type="radio" name="length" value="whole" checked> Whole song</label>
-                                <label><input type="radio" name="length" value="phrase"> By phrase</label>
+                    <div class="melody-source">
+                        <div class="melody-head">
+                            <p class="melody-label">Melody</p>
+                            <div class="melody-tabs" role="tablist" aria-label="Melody source">
+                                <button type="button" class="melody-tab" id="tab-demo" role="tab" aria-selected="true" aria-controls="demo-pane">Demo examples</button>
+                                <button type="button" class="melody-tab" id="tab-file" role="tab" aria-selected="false" aria-controls="file-pane">Your file</button>
                             </div>
-                            <button type="button" class="btn-tool-secondary" id="btn-prev" hidden>Previous phrase</button>
-                            <button type="button" class="btn-tool-secondary" id="btn-next" hidden>Next phrase</button>
+                        </div>
+                        <div id="demo-pane" role="tabpanel" aria-labelledby="tab-demo">
+                            <div class="melody-demos" id="demo-list"></div>
+                        </div>
+                        <div id="file-pane" role="tabpanel" aria-labelledby="tab-file" hidden>
+                            <p class="saved-file" id="saved-file" hidden></p>
+                            <p class="hint">Drop a <strong>.mid</strong> file, or <strong>mp3 / wav / m4a</strong>. Audio takes a moment while the notes are read.</p>
+                            <div class="pitch-drop" id="pitch-drop">
+                                <div class="notes-drop-title">Drop MIDI or audio here</div>
+                                <div class="notes-drop-or">or</div>
+                                <button type="button" class="btn-tool" id="btn-pick">Choose file</button>
+                                <input id="pitch-file" class="notes-file-input" type="file" accept=".mid,.midi,audio/midi,audio/*,.mp3,.wav,.m4a,.ogg,.flac,.webm,.aac" tabindex="-1">
+                                <div class="notes-drop-limits">MIDI, mp3, wav, m4a · up to 100 MB · free, no sign-up</div>
+                                <div class="pitch-drop-busy" id="melody-busy" hidden>
+                                    <div class="notes-busy-bar" aria-hidden="true"></div>
+                                    <p class="melody-busy-text" id="melody-busy-text">Reading notes…</p>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                <div class="tool-panel tool-form">
-                    <h2>2. Your melody</h2>
-                    <p class="hint">Drop a <strong>.mid</strong> file, or <strong>mp3 / wav / m4a</strong> to convert audio to MIDI. The practice scale stays available if you want a short drill.</p>
-                    <div class="pitch-drop" id="pitch-drop">
-                        <div class="notes-drop-title">Drop MIDI or audio here</div>
-                        <div class="notes-drop-or">or</div>
-                        <button type="button" class="btn-tool" id="btn-pick">Choose file</button>
-                        <input id="pitch-file" class="notes-file-input" type="file" accept=".mid,.midi,audio/midi,audio/*,.mp3,.wav,.m4a,.ogg,.flac,.webm,.aac" tabindex="-1">
-                        <div class="notes-drop-limits">MIDI, mp3, wav, m4a · up to 100 MB · free, no sign-up</div>
-                    </div>
-                    <p class="hint" id="pitch-file-name" hidden></p>
-                    <div class="tool-actions">
-                        <button type="button" class="btn-tool-secondary" id="btn-practice">Practice scale</button>
+                    <div class="trainer-stage" id="trainer-stage">
+                        <div class="trainer-toolbar">
+                            <div class="trainer-session-row">
+                                <p class="melody-now" id="melody-now">Major scale</p>
+                                <p class="trainer-session" id="session-label">Whole song</p>
+                                <p class="trainer-result" id="session-result" hidden></p>
+                            </div>
+                            <div class="trainer-choice" role="radiogroup" aria-label="Accuracy">
+                                <label><input type="radio" name="accuracy" value="100" checked> Easy ±100¢</label>
+                                <label><input type="radio" name="accuracy" value="50"> Strict ±50¢</label>
+                            </div>
+                        </div>
+                        <div class="musnote-pitch-graph">
+                            <canvas id="pitch-graph" width="960" height="360" aria-label="Singing pitch trainer graph"></canvas>
+                        </div>
+                        <div class="trainer-controls">
+                            <div class="trainer-play">
+                                <button type="button" class="btn-tool" id="btn-listen">Listen</button>
+                                <button type="button" class="btn-tool" id="btn-sing">Sing</button>
+                                <button type="button" class="btn-tool-secondary" id="btn-stop" disabled>Stop</button>
+                            </div>
+                            <div class="trainer-phrase-nav">
+                                <div class="trainer-choice" role="radiogroup" aria-label="Practice length">
+                                    <label><input type="radio" name="length" value="whole" checked> Whole song</label>
+                                    <label><input type="radio" name="length" value="phrase"> By phrase</label>
+                                </div>
+                                <button type="button" class="btn-tool-secondary" id="btn-prev" hidden>Previous phrase</button>
+                                <button type="button" class="btn-tool-secondary" id="btn-next" hidden>Next phrase</button>
+                            </div>
+                        </div>
+                        <p class="hint trainer-hint">Listen plays the target tones. Sing starts the mic. Easy is ±100 cents; Strict is ±50 cents. To see only your own note, open the <a href="/tools/pitch-detector">pitch detector</a>.</p>
                     </div>
                     <div id="status" class="tool-status" role="status"></div>
                 </div>
@@ -131,7 +145,7 @@
                     </details>
                     <details>
                         <summary>MIDI or audio</summary>
-                        <p>MIDI loads at once. An audio file is sent to the MusNote note service and comes back as notes. Best on a solo voice or a clear melody. Headphones keep the guide tones out of the mic.</p>
+                        <p>MIDI is read in the browser. An audio file is sent to the MusNote note service and comes back as notes. Either way the drop zone shows a wait until the notes are ready. Best on a solo voice or a clear melody. The last file’s notes stay in this browser, so you can switch to a warmup and come back. Headphones keep the guide tones out of the mic.</p>
                     </details>
                 </div>
             </div>
@@ -150,8 +164,8 @@
     <script src="/assets/js/midi-read.js?v=20261225a"></script>
     <script src="/assets/js/live-pitch-helpers.js?v=20261225d"></script>
     <script src="/assets/js/pitch-graph.js?v=20261225g"></script>
-    <script src="/assets/js/pitch-trainer-core.js?v=20261225d"></script>
-    <script src="/assets/js/page-pitch-trainer.js?v=20261225k"></script>
+    <script src="/assets/js/pitch-trainer-core.js?v=20261225f"></script>
+    <script src="/assets/js/page-pitch-trainer.js?v=20261225m"></script>
 <p class="site-legal wrap"><a href="/privacy/">Privacy policy</a></p>
 </body>
 </html>
