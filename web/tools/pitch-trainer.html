@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Singing Pitch Trainer — Hit the Notes | MusNote</title>
+    <meta name="description" content="Free singing pitch trainer. Listen to a melody, sing it back, and see which notes you hit. Drop MIDI or convert audio to MIDI and practise pitch matching in the browser.">
+    <meta name="keywords" content="singing pitch trainer, vocal pitch trainer, pitch matching, sing on pitch, singing trainer">
+
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://musnote.com/tools/pitch-trainer">
+    <meta property="og:title" content="Singing Pitch Trainer — Hit the Notes | MusNote">
+    <meta property="og:description" content="Listen, then sing. The graph shows whether your voice landed on each note.">
+    <meta property="og:image" content="https://musnote.com/apple-touch-icon.png">
+
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Singing Pitch Trainer | MusNote">
+    <meta name="twitter:description" content="Practise pitch matching: sing the melody and see each hit.">
+
+    <link rel="canonical" href="https://musnote.com/tools/pitch-trainer">
+    <link rel="alternate" hreflang="en" href="https://musnote.com/tools/pitch-trainer">
+    <link rel="alternate" hreflang="x-default" href="https://musnote.com/tools/pitch-trainer">
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="stylesheet" href="/assets/css/main.css">
+    <link rel="stylesheet" href="/assets/css/responsive.css">
+    <link rel="stylesheet" href="/assets/css/chords.css">
+    <link rel="stylesheet" href="/assets/css/tools.css">
+    <link rel="stylesheet" href="/assets/css/pitch-graph.css?v=20261225e">
+
+</head>
+<body>
+    <header class="header">
+        <nav class="navbar">
+            <div class="container">
+                <div class="nav-brand">
+                    <a href="/" class="logo" aria-label="MusNote home">
+                        <img src="/assets/images/favicon.svg" alt="" width="28" height="28">
+                        <span class="logo-word">MusNote</span>
+                    </a>
+                </div>
+                <div class="nav-menu" id="nav-menu">
+                    <ul class="nav-list">
+                        <li class="nav-item"><a href="/" class="nav-link">Chords</a></li>
+                        <li class="nav-item"><a href="/chords/patterns/" class="nav-link">Patterns</a></li>
+                        <li class="nav-item"><a href="/chords/hops/" class="nav-link">Hops</a></li>
+                        <li class="nav-item"><a href="/chords/clock/" class="nav-link">Clock</a></li>
+                        <li class="nav-item"><a href="/chords/chart/" class="nav-link">Chart</a></li>
+                        <li class="nav-item"><a href="/tools/" class="nav-link active">Voice</a></li>
+                        <li class="nav-item"><a href="/app/" class="nav-link">App</a></li>
+                    </ul>
+                </div>
+                <div class="nav-actions">
+                    <a href="/tools/pitch-trainer" class="btn btn-primary">Pitch trainer</a>
+                    <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="main">
+        <section class="tool-hero">
+            <div class="container">
+                <p class="tool-breadcrumb"><a href="/">Home</a> / <a href="/tools/">Tools</a> / Singing pitch trainer</p>
+                <h1>Singing pitch trainer</h1>
+                <p class="lead"><strong>Listen, then sing the notes.</strong> A practice melody is already on the graph. Drop your own MIDI or audio when you want a different tune. The live line is your voice — keep it inside the bar.</p>
+            </div>
+        </section>
+
+        <section class="tool-section">
+            <div class="container">
+                <div class="tool-panel" id="trainer-panel">
+                    <h2>1. Hit the notes</h2>
+                    <p class="hint">Listen plays the target tones. Sing starts the mic and scores the phrase. Strict is ±50 cents; Easy is ±100 cents. To see only your own note, open the <a href="/tools/pitch-detector">pitch detector</a>.</p>
+                    <div class="trainer-toolbar">
+                        <p class="trainer-phrase" id="phrase-label">Phrase 1 of 1</p>
+                        <div class="trainer-tol" role="radiogroup" aria-label="Accuracy">
+                            <label><input type="radio" name="tol" value="50" checked> Strict ±50¢</label>
+                            <label><input type="radio" name="tol" value="100"> Easy ±100¢</label>
+                        </div>
+                    </div>
+                    <div class="musnote-pitch-graph">
+                        <canvas id="pitch-graph" width="960" height="360" aria-label="Singing pitch trainer graph"></canvas>
+                    </div>
+                    <div class="pitch-readout">
+                        <div class="pitch-stat"><div class="value" id="live-note">—</div><div class="label">Your note</div></div>
+                        <div class="pitch-stat"><div class="value" id="target-note">—</div><div class="label">Target</div></div>
+                        <div class="pitch-stat"><div class="value" id="hit-state">—</div><div class="label">Hit</div></div>
+                        <div class="pitch-stat"><div class="value" id="hit-score">—</div><div class="label">On pitch</div></div>
+                    </div>
+                    <div class="tool-actions">
+                        <button type="button" class="btn-tool-secondary" id="btn-prev">Previous phrase</button>
+                        <button type="button" class="btn-tool" id="btn-listen">Listen</button>
+                        <button type="button" class="btn-tool" id="btn-sing">Sing</button>
+                        <button type="button" class="btn-tool-secondary" id="btn-stop" disabled>Stop</button>
+                        <button type="button" class="btn-tool-secondary" id="btn-next">Next phrase</button>
+                    </div>
+                    <div id="trainer-result" class="trainer-result" hidden></div>
+                </div>
+
+                <div class="tool-panel tool-form">
+                    <h2>2. Your melody</h2>
+                    <p class="hint">Drop a <strong>.mid</strong> file, or <strong>mp3 / wav / m4a</strong> to convert audio to MIDI. The practice scale stays available if you want a short drill.</p>
+                    <div class="pitch-drop" id="pitch-drop">
+                        <div class="notes-drop-title">Drop MIDI or audio here</div>
+                        <div class="notes-drop-or">or</div>
+                        <button type="button" class="btn-tool" id="btn-pick">Choose file</button>
+                        <input id="pitch-file" class="notes-file-input" type="file" accept=".mid,.midi,audio/midi,audio/*,.mp3,.wav,.m4a,.ogg,.flac,.webm,.aac" tabindex="-1">
+                        <div class="notes-drop-limits">MIDI, mp3, wav, m4a · up to 100 MB · free, no sign-up</div>
+                    </div>
+                    <p class="hint" id="pitch-file-name" hidden></p>
+                    <div class="tool-actions">
+                        <button type="button" class="btn-tool-secondary" id="btn-practice">Practice scale</button>
+                    </div>
+                    <div id="status" class="tool-status" role="status"></div>
+                </div>
+
+                <div class="seo-faq">
+                    <details open>
+                        <summary>What a singing pitch trainer does</summary>
+                        <p>A pitch detector shows the note you are singing. A singing pitch trainer gives you a target melody and checks pitch matching: did your voice land on the note, or were you sharp or flat?</p>
+                    </details>
+                    <details>
+                        <summary>How a hit is counted</summary>
+                        <p>Each bar is a target note. The bar height is the hit window, not loudness. After you sing, green means you stayed on the note, yellow means close, red means off, grey means you did not sing that note.</p>
+                    </details>
+                    <details>
+                        <summary>MIDI or audio</summary>
+                        <p>MIDI loads at once. An audio file is sent to the MusNote note service and comes back as notes. Best on a solo voice or a clear melody. Headphones keep the guide tones out of the mic.</p>
+                    </details>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p class="footer-copyright"><a href="/tools/">All voice tools</a> · © 2026 MusNote</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/assets/js/site-chrome.js"></script>
+    <script src="/assets/js/midi-read.js?v=20261225a"></script>
+    <script src="/assets/js/live-pitch-helpers.js?v=20261225d"></script>
+    <script src="/assets/js/pitch-graph.js?v=20261225g"></script>
+    <script src="/assets/js/pitch-trainer-core.js?v=20261225a"></script>
+    <script src="/assets/js/page-pitch-trainer.js?v=20261225c"></script>
+<p class="site-legal wrap"><a href="/privacy/">Privacy policy</a></p>
+</body>
+</html>

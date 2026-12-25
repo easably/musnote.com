@@ -45,7 +45,8 @@
 | `/tools/audio-to-text` | Song/speech → transcript |
 | `/tools/slow-pronunciation` | Text → slow TTS |
 | `/tools/find-my-octave` | Range + transpose preview |
-| `/tools/pitch-detector` | Live pitch graph; drop MIDI or audio-to-MIDI and sing the notes |
+| `/tools/pitch-detector` | Live pitch graph: see the note you are singing |
+| `/tools/pitch-trainer` | Singing pitch trainer: listen, then hit the notes of a melody |
 | `/tools/shadow-phrase` | Redirects to `/tools/pitch-detector` |
 | `/app/` | Mobile app landing + public TestFlight CTA (EN). RU/DE: `/ru/app/`, `/de/app/` |
 | `/piano` | Ear helper, linked from voice tools, not from the chord menu |

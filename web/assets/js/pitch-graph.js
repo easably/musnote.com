@@ -176,7 +176,7 @@
   function mount(canvas, options) {
     if (!canvas) throw new Error('MusnotePitchGraph.mount needs a canvas');
     const opts = options || {};
-    const tolCents = opts.tolCents == null ? 50 : Number(opts.tolCents);
+    let tolCents = opts.tolCents == null ? 50 : Number(opts.tolCents);
     const confFloor = opts.confFloor == null ? 0.75 : Number(opts.confFloor);
     let notes = [];
     let frames = [];
@@ -379,6 +379,10 @@
       },
       resetRange() {
         lockedRange = null;
+      },
+      setTolerance(cents) {
+        tolCents = cents == null ? 50 : Number(cents);
+        draw();
       },
       draw,
       destroy() {

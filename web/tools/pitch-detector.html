@@ -3,19 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pitch Detector — Sing and See the Notes You Hit | MusNote</title>
-    <meta name="description" content="Free online pitch detector. Sing into the mic and watch your pitch on a note graph. Drop a MIDI file to sing along, or convert audio to MIDI and practise the melody.">
-    <meta name="keywords" content="pitch detector, online pitch detector, vocal pitch monitor, what note am I singing, sing on pitch, audio to MIDI">
+    <title>Pitch Detector — See the Note You Sing | MusNote</title>
+    <meta name="description" content="Free online pitch detector. Sing into the mic and watch your pitch on a note graph. See the note name, live, in the browser.">
+    <meta name="keywords" content="pitch detector, online pitch detector, vocal pitch monitor, what note am I singing, audio to MIDI">
 
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://musnote.com/tools/pitch-detector">
-    <meta property="og:title" content="Pitch Detector — Sing and See the Notes You Hit | MusNote">
-    <meta property="og:description" content="Sing and watch the graph. Drop MIDI or convert audio to MIDI, then see each note you hit.">
+    <meta property="og:title" content="Pitch Detector — See the Note You Sing | MusNote">
+    <meta property="og:description" content="Sing and watch the graph. See the note you are holding, live.">
     <meta property="og:image" content="https://musnote.com/apple-touch-icon.png">
 
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Pitch Detector | MusNote">
-    <meta name="twitter:description" content="Sing into the mic. See which notes you hit on the graph.">
+    <meta name="twitter:description" content="Sing into the mic. See the note you are holding.">
 
     <link rel="canonical" href="https://musnote.com/tools/pitch-detector">
     <link rel="alternate" hreflang="en" href="https://musnote.com/tools/pitch-detector">
@@ -63,7 +63,7 @@
             <div class="container">
                 <p class="tool-breadcrumb"><a href="/">Home</a> / <a href="/tools/">Tools</a> / Pitch detector</p>
                 <h1>Pitch detector</h1>
-                <p class="lead"><strong>Sing, and watch the graph.</strong> Your voice draws a live line over the notes. Drop a MIDI file and the detector is ready: the melody sits on the graph, you sing, and you see at once which notes you hit.</p>
+                <p class="lead"><strong>Sing, and watch the graph.</strong> Your voice draws a live line and the detector names the note. To practise hitting a melody, open the <a href="/tools/pitch-trainer">singing pitch trainer</a>.</p>
             </div>
         </section>
 
@@ -71,7 +71,7 @@
             <div class="container">
                 <div class="tool-panel" id="pitch-panel">
                     <h2>1. Graph</h2>
-                    <p class="hint">Start the mic and sing. The line is your pitch — it is not rounded to the nearest note. After MIDI or audio, bars are the target notes. Keep the line inside the bar.</p>
+                    <p class="hint">Start the mic and sing. The line is your pitch — it is not rounded to the nearest note. MIDI or audio can still put bars on the graph. For a scored drill, use the <a href="/tools/pitch-trainer">singing pitch trainer</a>.</p>
                     <div class="musnote-pitch-graph">
                         <canvas id="pitch-graph" width="960" height="360" aria-label="Live pitch graph"></canvas>
                     </div>
@@ -105,7 +105,7 @@
                         <button type="button" class="btn-tool-secondary" id="btn-download-midi" disabled>Download MIDI</button>
                         <button type="button" class="btn-tool-secondary" id="btn-clear" disabled>Clear melody</button>
                     </div>
-                    <p class="hint" id="pitch-coming-later"><strong>Coming later:</strong> add the lyric text and the original audio on this page, and sing along together — words on screen, melody on the graph.</p>
+                    <p class="hint" id="pitch-coming-later">Need to hit the notes of a melody? Open the <a href="/tools/pitch-trainer">singing pitch trainer</a>.</p>
                     <div id="status" class="tool-status" role="status"></div>
                 </div>
 
@@ -119,8 +119,8 @@
                         <p>An audio file is sent to the MusNote note service. You get MIDI back, the graph is loaded, and you can download the MIDI file. Best on a solo voice or a clear melody.</p>
                     </details>
                     <details>
-                        <summary>Coming later: text and audio together</summary>
-                        <p>Later you will be able to add the lyric text and the original audio on this same page, and sing along with both — words on screen, melody on the graph.</p>
+                        <summary>Pitch detector or pitch trainer?</summary>
+                        <p>This page is a pitch detector: it shows the note you sing. The <a href="/tools/pitch-trainer">singing pitch trainer</a> is the drill: listen to a melody, sing it back, and see which notes you hit.</p>
                     </details>
                 </div>
             </div>
@@ -141,7 +141,7 @@
     <script src="/assets/js/falling-notes.js?v=20261120g"></script>
     <script src="/assets/js/midi-read.js?v=20261225a"></script>
     <script src="/assets/js/live-pitch-helpers.js?v=20261225d"></script>
-    <script src="/assets/js/pitch-graph.js?v=20261225f"></script>
+    <script src="/assets/js/pitch-graph.js?v=20261225g"></script>
     <script src="/assets/js/page-pitch-detector.js?v=20261225g"></script>
 <p class="site-legal wrap"><a href="/privacy/">Privacy policy</a></p>
 </body>
