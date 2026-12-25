@@ -50,6 +50,7 @@
 | `/tools/shadow-phrase` | Redirects to `/tools/pitch-detector` |
 | `/app/` | Mobile app landing + public TestFlight CTA (EN). RU/DE: `/ru/app/`, `/de/app/` |
 | `/piano` | Ear helper, linked from voice tools, not from the chord menu |
+| `/404.html` | Real not-found page. Stops Pages from serving the home page on unknown URLs |
 
 ## Intentional leftovers / ask product
 

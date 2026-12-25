@@ -22,5 +22,9 @@
 /robots.txt
   Cache-Control: public, max-age=300, must-revalidate
 
+/404.html
+  Cache-Control: public, max-age=0, must-revalidate
+  X-Robots-Tag: noindex
+
 /sw.js
   Cache-Control: no-cache, no-store, must-revalidate

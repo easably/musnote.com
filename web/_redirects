@@ -15,3 +15,18 @@
 # Old shadow-phrase tool → Pitch detector
 /tools/shadow-phrase /tools/pitch-detector 301
 /tools/shadow-phrase/ /tools/pitch-detector 301
+/tools/shadow-phrase.html /tools/pitch-detector 301
+
+# Dead About links from the piano footer (no About page)
+/about / 301
+/about/ / 301
+/ru/about /ru/ 301
+/ru/about/ /ru/ 301
+/de/about /de/ 301
+/de/about/ /de/ 301
+
+# .html leftovers that otherwise fell through to the home page
+/privacy.html /privacy/ 301
+/app.html /app/ 301
+/ru/app.html /ru/app/ 301
+/de/app.html /de/app/ 301
